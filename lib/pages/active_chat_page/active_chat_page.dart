@@ -52,7 +52,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
         ],
         onNewChat: () {
           Navigator.pop(context);
-          // TODO: Handle new chat
+          _bloc.startNewChat();
         },
         onSearch: () {
           Navigator.pop(context);
@@ -87,15 +87,25 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
                   buildWhen: (previous, current) => previous.status != current.status || previous.messages != current.messages,
                   builder: (context, state) {
+                    Widget child;
                     switch (state.status) {
                       case ChatStatus.initial:
-                        return NewChatPlaceholder(
+                        child = NewChatPlaceholder(
+                          key: const ValueKey('new_chat_placeholder'),
                           userName: state.userName,
                           onExamplePromptPress: _onExamplePromptPressed,
                         );
+                        break;
                       default:
-                        return ChatWithMessages(messages: state.messages);
+                        child = ChatWithMessages(
+                          key: const ValueKey('chat_with_messages'),
+                          messages: state.messages,
+                        );
                     }
+                    return AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: child,
+                    );
                   },
                 ),
               ),

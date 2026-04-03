@@ -96,6 +96,17 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     emit(state.copyWith(isGenerating: false));
   }
 
+  void startNewChat() {
+    _cancelCurrentGeneration = true;
+    emit(state.copyWith(
+      status: ChatStatus.initial,
+      selectedChat: () => null,
+      messages: const [],
+      isGenerating: false,
+      errorMessage: () => null,
+    ));
+  }
+
   List<ChatMessage> _updateMessage(
     List<ChatMessage> messages,
     String targetId, {
