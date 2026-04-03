@@ -54,6 +54,8 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Stack(
       alignment: Alignment.bottomRight,
       children: [
@@ -62,7 +64,8 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
           itemCount: widget.messages.length,
           itemBuilder: (_, i) {
             final msg = widget.messages[i];
-            final bubble = ChatMessageWidget(key: ValueKey(msg.id), message: msg);
+            final bubble =
+                ChatMessageWidget(key: ValueKey(msg.id), message: msg);
             return i == widget.messages.length - 1
                 ? bubble
                 : RepaintBoundary(child: bubble);
@@ -70,18 +73,22 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
         ),
         ValueListenableBuilder<bool>(
           valueListenable: _showScrollButton,
-          builder: (_, show, _) => Visibility(
+          builder: (context, show, _) => Visibility(
             visible: show,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 30, right: 30),
               child: IconButton(
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.all(
-                    Colors.purpleAccent.withAlpha(204),
+                    colorScheme.primary.withValues(alpha: 0.8),
                   ),
                 ),
                 onPressed: _scrollToBottom,
-                icon: const Icon(Icons.arrow_downward, size: 30),
+                icon: Icon(
+                  Icons.arrow_downward,
+                  size: 30,
+                  color: colorScheme.onPrimary,
+                ),
               ),
             ),
           ),

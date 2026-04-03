@@ -19,15 +19,17 @@ class NewChatPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 0), // reduced top
+      padding: const EdgeInsets.fromLTRB(20, 60, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             'Welcome back, $userName!',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+            style: theme.textTheme.headlineSmall,
           ),
           const SizedBox(height: 20),
           Column(
@@ -38,13 +40,16 @@ class NewChatPlaceholder extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       exampleQuestions[index],
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: theme.textTheme.bodyMedium,
                     ),
                     onTap: () =>
                         _onExamplePromptPressed(exampleQuestions[index]),
                   ),
                   if (index < exampleQuestions.length - 1)
-                    const Divider(color: Colors.white10, height: 1),
+                    Divider(
+                      color: theme.dividerTheme.color,
+                      height: 1,
+                    ),
                 ],
               );
             }),

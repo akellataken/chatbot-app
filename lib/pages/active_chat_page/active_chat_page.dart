@@ -26,6 +26,8 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       drawer: AppDrawer(
@@ -75,12 +77,12 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
               BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
                 builder: (context, state) {
                   if (state.status == ChatStatus.initial) {
-                    return const Center(
+                    return Center(
                       child: Padding(
-                        padding: EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
                           'AI can make mistakes. Always double-check the results.',
-                          style: TextStyle(fontSize: 10, color: Colors.grey),
+                          style: theme.textTheme.bodySmall,
                         ),
                       ),
                     );

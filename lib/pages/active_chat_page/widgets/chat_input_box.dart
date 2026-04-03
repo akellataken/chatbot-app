@@ -1,3 +1,4 @@
+import 'package:chatbot_app/constants/themes.dart';
 import 'package:flutter/material.dart';
 
 import '../../../models/ai_models_enum.dart';
@@ -22,15 +23,18 @@ class _ChatInputBoxState extends State<ChatInputBox> {
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final chatTheme = theme.extension<ChatThemeExtension>()!;
+
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final bottomPadding = bottomInset > 0 ? bottomInset + 8.0 : 22.0;
 
     return Container(
       padding: EdgeInsets.fromLTRB(12, 8, 12, bottomPadding),
-      color: const Color(0xFF121212),
+      color: chatTheme.inputAreaBackground,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,22 +42,25 @@ class _ChatInputBoxState extends State<ChatInputBox> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: chatTheme.inputFieldFillColor,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Colors.purple.withValues(alpha: .3),
+                color: colorScheme.outlineVariant,
                 width: 1,
               ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<AiModel>(
                 value: _selectedModel,
-                icon: const Icon(
+                icon: Icon(
                   Icons.keyboard_arrow_down,
-                  color: Colors.purpleAccent,
+                  color: colorScheme.primary,
                 ),
-                dropdownColor: const Color(0xFF1E1E1E),
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                dropdownColor: chatTheme.inputFieldFillColor,
+                style: TextStyle(
+                  color: colorScheme.onSurface,
+                  fontSize: 14,
+                ),
                 borderRadius: BorderRadius.circular(16),
                 isDense: true,
                 onChanged: (AiModel? newValue) {
@@ -72,7 +79,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                         Icon(
                           model.icon,
                           size: 16,
-                          color: Colors.purpleAccent.withValues(alpha: .8),
+                          color: colorScheme.primary.withValues(alpha: .8),
                         ),
                         const SizedBox(width: 8),
                         Text(model.displayName),
@@ -90,38 +97,15 @@ class _ChatInputBoxState extends State<ChatInputBox> {
             children: [
               IconButton(
                 onPressed: () => {},
-                icon: Icon(Icons.attach_file, size: 30),
+                icon: const Icon(Icons.attach_file, size: 30),
               ),
 
               Expanded(
                 child: TextField(
                   controller: _inputTextController,
-                  style: const TextStyle(color: Colors.white),
-                  cursorColor: Colors.purpleAccent,
-                  decoration: InputDecoration(
-                    hintText: 'Message...',
-                    hintStyle: TextStyle(color: Colors.grey[500]),
-                    filled: true,
-                    fillColor: const Color(0xFF1E1E1E),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(
-                        color: Colors.purple.withValues(alpha: .3),
-                        width: 1,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: const BorderSide(
-                        color: Colors.purpleAccent,
-                        width: 2,
-                      ),
-                    ),
-                  ),
+                  style: TextStyle(color: colorScheme.onSurface),
+                  cursorColor: colorScheme.primary,
+                  decoration: const InputDecoration(hintText: 'Message...'),
                   minLines: 1,
                   maxLines: 5,
                 ),
@@ -130,19 +114,22 @@ class _ChatInputBoxState extends State<ChatInputBox> {
               const SizedBox(width: 10),
 
               Container(
-                decoration: const BoxDecoration(
-                  color: Colors.purpleAccent,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.purpleAccent,
+                      color: colorScheme.primary,
                       blurRadius: 8,
                       spreadRadius: -2,
                     ),
                   ],
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.send_rounded, color: Colors.white),
+                  icon: Icon(
+                    Icons.send_rounded,
+                    color: colorScheme.onPrimary,
+                  ),
                   onPressed: onPressedSend,
                 ),
               ),

@@ -21,7 +21,7 @@ class ChatHeaderRow extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               title.truncate(28),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
 
