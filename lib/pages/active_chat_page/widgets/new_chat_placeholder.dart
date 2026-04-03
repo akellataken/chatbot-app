@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class NewChatPlaceholder extends StatefulWidget {
+class NewChatPlaceholder extends StatelessWidget {
   const NewChatPlaceholder({
     super.key,
     required this.userName,
@@ -11,16 +11,10 @@ class NewChatPlaceholder extends StatefulWidget {
   // Returns a String with the example prompt has selected.
   final void Function(String) onExamplePromptPress;
 
-  @override
-  State<NewChatPlaceholder> createState() => _NewChatPlaceholderState();
-}
-
-class _NewChatPlaceholderState extends State<NewChatPlaceholder> {
-  final exampleQuestions = [
+  final exampleQuestions = const [
     "How many 'r's are there in 'strawberry'?",
     "What is the meaning of life?",
     "Is the Earth flat?",
-    "🤯",
   ];
 
   @override
@@ -32,7 +26,7 @@ class _NewChatPlaceholderState extends State<NewChatPlaceholder> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Welcome back, ${widget.userName}!',
+            'Welcome back, $userName!',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
           ),
           const SizedBox(height: 20),
@@ -61,6 +55,6 @@ class _NewChatPlaceholderState extends State<NewChatPlaceholder> {
   }
 
   void _onExamplePromptPressed(String prompt) {
-    widget.onExamplePromptPress(prompt);
+    onExamplePromptPress(prompt);
   }
 }

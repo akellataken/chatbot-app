@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../models/ai_models_enum.dart';
+
 class ChatInputBox extends StatefulWidget {
   const ChatInputBox({super.key, required this.onInputSent});
 
-  final void Function(String) onInputSent;
+  final void Function(String, String) onInputSent;
 
   @override
   State<ChatInputBox> createState() => _ChatInputBoxState();
@@ -12,12 +14,7 @@ class ChatInputBox extends StatefulWidget {
 class _ChatInputBoxState extends State<ChatInputBox> {
   final _inputTextController = TextEditingController();
 
-  String _selectedModel = 'GPT 5.4';
-  final Map<IconData, String> _models = {
-    Icons.auto_awesome: 'GPT 5.4',
-    Icons.bolt: 'Sonnet 4.6',
-    Icons.memory: 'Gemini 3 Flash',
-  };
+  AiModel _selectedModel = AiModel.gpt54;
 
   @override
   void dispose() {
@@ -49,7 +46,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
               ),
             ),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
+              child: DropdownButton<AiModel>(
                 value: _selectedModel,
                 icon: const Icon(
                   Icons.keyboard_arrow_down,
@@ -59,26 +56,26 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                 style: const TextStyle(color: Colors.white, fontSize: 14),
                 borderRadius: BorderRadius.circular(16),
                 isDense: true,
-                onChanged: (String? newValue) {
+                onChanged: (AiModel? newValue) {
                   if (newValue != null) {
                     setState(() {
                       _selectedModel = newValue;
                     });
                   }
                 },
-                items: _models.entries.map<DropdownMenuItem<String>>((entry) {
-                  return DropdownMenuItem<String>(
-                    value: entry.value,
+                items: AiModel.values.map<DropdownMenuItem<AiModel>>((model) {
+                  return DropdownMenuItem<AiModel>(
+                    value: model,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          entry.key,
+                          model.icon,
                           size: 16,
                           color: Colors.purpleAccent.withValues(alpha: .8),
                         ),
                         const SizedBox(width: 8),
-                        Text(entry.value),
+                        Text(model.displayName),
                       ],
                     ),
                   );
@@ -159,7 +156,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
   void onPressedSend() {
     final text = _inputTextController.text.trim();
     if (text.isNotEmpty) {
-      widget.onInputSent(text);
+      widget.onInputSent(text, _selectedModel.apiName);
       _inputTextController.clear();
       FocusScope.of(context).unfocus();
     }

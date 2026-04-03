@@ -20,7 +20,6 @@ class _ActiveChatPageState extends State<ActiveChatPage>
   late final AnimationController _animationController;
   late final Animation<double> _animation;
   
-  String _selecetedModel = 'gpt-5.4';
   bool _isDrawerOpen = false;
 
   @override
@@ -103,7 +102,7 @@ class _ActiveChatPageState extends State<ActiveChatPage>
                           child: Padding(
                             padding: EdgeInsets.only(bottom: 8),
                             child: Text(
-                              'AI can make mistakes. Always double-check the results.',
+                              'AI can make mistakes. Always double-check the results.',            
                               style: TextStyle(fontSize: 10, color: Colors.grey),
                             ),
                           ),
@@ -113,18 +112,12 @@ class _ActiveChatPageState extends State<ActiveChatPage>
                       }
                     },
                   ),
+                  ChatInputBox(
+                    onInputSent: (prompt, model) =>
+                        _bloc.sendNewPrompt(prompt, model),
+                  ),
                 ],
               ),
-            ),
-          ),
-          // Bottom navigation bar
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ChatInputBox(
-              onInputSent: (prompt) =>
-                  _bloc.sendNewPrompt(prompt, _selecetedModel),
             ),
           ),
           // Animated drawer overlay
@@ -157,6 +150,6 @@ class _ActiveChatPageState extends State<ActiveChatPage>
   }
 
   void _onExamplePromptPressed(String prompt) {
-    _bloc.sendNewPrompt(prompt, _selecetedModel);
+    _bloc.sendNewPrompt(prompt, 'gpt-5.4');
   }
 }
