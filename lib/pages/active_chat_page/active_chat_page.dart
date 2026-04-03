@@ -1,3 +1,4 @@
+import 'package:chatbot_app/models/ai_models_enum.dart';
 import 'package:chatbot_app/pages/active_chat_page/bloc/active_chat_page_cubit.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_with_messages/chat_with_messages.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_header_row.dart';
@@ -57,7 +58,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                     title: 'Referencing the number of deputees',
                     onMenuPressed: () => Scaffold.of(context).openDrawer(),
                   );
-                }
+                },
               ),
               Expanded(
                 child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
@@ -81,7 +82,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                       child: Padding(
                         padding: EdgeInsets.only(bottom: 8),
                         child: Text(
-                          'AI can make mistakes. Always double-check the results.',            
+                          'AI can make mistakes. Always double-check the results.',
                           style: TextStyle(fontSize: 10, color: Colors.grey),
                         ),
                       ),
@@ -103,6 +104,6 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
   }
 
   void _onExamplePromptPressed(String prompt) {
-    _bloc.sendNewPrompt(prompt, 'gpt-5.4');
+    _bloc.sendNewPrompt(prompt, AiModel.gpt54);
   }
 }

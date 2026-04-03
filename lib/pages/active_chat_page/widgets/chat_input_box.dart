@@ -5,7 +5,7 @@ import '../../../models/ai_models_enum.dart';
 class ChatInputBox extends StatefulWidget {
   const ChatInputBox({super.key, required this.onInputSent});
 
-  final void Function(String, String) onInputSent;
+  final void Function(String, AiModel) onInputSent;
 
   @override
   State<ChatInputBox> createState() => _ChatInputBoxState();
@@ -156,7 +156,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
   void onPressedSend() {
     final text = _inputTextController.text.trim();
     if (text.isNotEmpty) {
-      widget.onInputSent(text, _selectedModel.apiName);
+      widget.onInputSent(text, _selectedModel);
       _inputTextController.clear();
       FocusScope.of(context).unfocus();
     }

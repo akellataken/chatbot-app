@@ -1,7 +1,9 @@
 import 'package:bloc/bloc.dart';
+import 'package:chatbot_app/models/ai_models_enum.dart';
 import 'package:chatbot_app/models/chat_message.dart';
 import 'package:chatbot_app/service/ai_chat_service/ai_chat_service.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 part 'active_chat_page_state.dart';
@@ -10,8 +12,8 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
   final _aiChatService = AiChatService();
 
   ActiveChatPageCubit() : super(ActiveChatPageState());
-  void sendNewPrompt(String prompt, String selectedModel) async {
-    // Add user message and capture new state
+
+  void sendNewPrompt(String prompt, AiModel model) async {
     var currentState = state.copyWith(
       status: ChatStatus.loading,
       isGenerating: true,
@@ -23,11 +25,9 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     emit(currentState);
 
     try {
-      // Create AI message once
       final aiMessageId = const Uuid().v4();
       String currentMessage = "";
 
-      // Create AI message with empty text and capture new state
       currentState = currentState.copyWith(
         status: ChatStatus.loading,
         isGenerating: true,
@@ -43,58 +43,25 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
       );
       emit(currentState);
 
-      final streamResponse = _aiChatService.getResponse(prompt, selectedModel);
+      final streamResponse = _aiChatService.getResponse(prompt, model.apiName);
 
       await for (final chunk in streamResponse) {
         currentMessage += chunk;
-
-        // Create NEW ChatMessage objects with updated text using currentState
-        final updatedMessages = currentState.messages.map((msg) {
-          if (msg.id == aiMessageId) {
-            return ChatMessage(
-              id: msg.id,
-              text: currentMessage,
-              isUserMessage: msg.isUserMessage,
-              isComplete: false,
-              attachments: msg.attachments,
-            );
-          }
-          return ChatMessage(
-            id: msg.id,
-            text: msg.text,
-            isUserMessage: msg.isUserMessage,
-            isComplete: msg.isComplete,
-            attachments: msg.attachments,
-          );
-        }).toList();
-
-        currentState = currentState.copyWith(
-          status: ChatStatus.loading,
-          isGenerating: true,
-          messages: updatedMessages,
+        final updatedMessages = _updateMessage(
+          currentState.messages,
+          aiMessageId,
+          text: currentMessage,
         );
+        currentState = currentState.copyWith(messages: updatedMessages);
         emit(currentState);
       }
 
-      // Mark as complete with final message
-      final finalMessages = currentState.messages.map((msg) {
-        if (msg.id == aiMessageId) {
-          return ChatMessage(
-            id: msg.id,
-            text: currentMessage,
-            isUserMessage: msg.isUserMessage,
-            isComplete: true,
-            attachments: msg.attachments,
-          );
-        }
-        return ChatMessage(
-          id: msg.id,
-          text: msg.text,
-          isUserMessage: msg.isUserMessage,
-          isComplete: msg.isComplete,
-          attachments: msg.attachments,
-        );
-      }).toList();
+      final finalMessages = _updateMessage(
+        currentState.messages,
+        aiMessageId,
+        text: currentMessage,
+        isComplete: true,
+      );
 
       emit(
         currentState.copyWith(
@@ -104,9 +71,29 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         ),
       );
     } catch (e) {
+      debugPrint('AiChatService error: $e');
       emit(
-        currentState.copyWith(status: ChatStatus.failure, isGenerating: false),
+        currentState.copyWith(
+          status: ChatStatus.failure,
+          isGenerating: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
+  }
+
+  List<ChatMessage> _updateMessage(
+    List<ChatMessage> messages,
+    String targetId, {
+    String? text,
+    bool? isComplete,
+  }) {
+    return [
+      for (final msg in messages)
+        if (msg.id == targetId)
+          msg.copyWith(text: text, isComplete: isComplete)
+        else
+          msg,
+    ];
   }
 }
