@@ -17,7 +17,10 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     : _aiChatService = aiChatService ?? AiChatService(),
       super(ActiveChatPageState());
 
+  bool _cancelCurrentGeneration = false;
+
   Future<void> sendNewPrompt(String prompt, AiModel model) async {
+    _cancelCurrentGeneration = false;
     var currentState = state.copyWith(
       status: ChatStatus.loading,
       isGenerating: true,
@@ -50,6 +53,8 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
       final streamResponse = _aiChatService.getResponse(prompt, model.apiName);
 
       await for (final chunk in streamResponse) {
+        if (_cancelCurrentGeneration) break;
+
         currentMessage += chunk;
         final updatedMessages = _updateMessage(
           currentState.messages,
@@ -84,6 +89,11 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         ),
       );
     }
+  }
+
+  void stopGeneration() {
+    _cancelCurrentGeneration = true;
+    emit(state.copyWith(isGenerating: false));
   }
 
   List<ChatMessage> _updateMessage(

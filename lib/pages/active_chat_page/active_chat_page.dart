@@ -117,9 +117,15 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                   }
                 },
               ),
-              ChatInputBox(
-                onInputSent: (prompt, model) =>
-                    _bloc.sendNewPrompt(prompt, model),
+              BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                buildWhen: (previous, current) => previous.isGenerating != current.isGenerating,
+                builder: (context, state) {
+                  return ChatInputBox(
+                    isGenerating: state.isGenerating,
+                    onInputSent: (prompt, model) => _bloc.sendNewPrompt(prompt, model),
+                    onStopGeneration: () => _bloc.stopGeneration(),
+                  );
+                },
               ),
             ],
           ),

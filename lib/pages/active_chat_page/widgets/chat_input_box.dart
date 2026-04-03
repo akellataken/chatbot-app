@@ -3,9 +3,16 @@ import 'package:chatbot_app/constants/themes.dart';
 import 'package:chatbot_app/models/enums/ai_models.dart';
 
 class ChatInputBox extends StatefulWidget {
-  const ChatInputBox({super.key, required this.onInputSent});
+  const ChatInputBox({
+    super.key,
+    required this.onInputSent,
+    required this.isGenerating,
+    required this.onStopGeneration,
+  });
 
   final void Function(String, AiModel) onInputSent;
+  final bool isGenerating;
+  final VoidCallback onStopGeneration;
 
   @override
   State<ChatInputBox> createState() => _ChatInputBoxState();
@@ -119,8 +126,24 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                   ],
                 ),
                 child: IconButton(
-                  icon: Icon(Icons.send_rounded, color: colorScheme.onPrimary),
-                  onPressed: onPressedSend,
+                  icon: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    transitionBuilder: (Widget child, Animation<double> animation) {
+                      return ScaleTransition(scale: animation, child: child);
+                    },
+                    child: widget.isGenerating
+                        ? Icon(
+                            Icons.stop_rounded,
+                            key: const ValueKey('stop_icon'),
+                            color: colorScheme.onPrimary,
+                          )
+                        : Icon(
+                            Icons.send_rounded,
+                            key: const ValueKey('send_icon'),
+                            color: colorScheme.onPrimary,
+                          ),
+                  ),
+                  onPressed: widget.isGenerating ? widget.onStopGeneration : onPressedSend,
                 ),
               ),
             ],
