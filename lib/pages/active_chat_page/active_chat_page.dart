@@ -14,137 +14,90 @@ class ActiveChatPage extends StatefulWidget {
   State<ActiveChatPage> createState() => _ActiveChatPageState();
 }
 
-class _ActiveChatPageState extends State<ActiveChatPage>
-    with SingleTickerProviderStateMixin {
+class _ActiveChatPageState extends State<ActiveChatPage> {
   late final ActiveChatPageCubit _bloc;
-  late final AnimationController _animationController;
-  late final Animation<double> _animation;
-  
-  bool _isDrawerOpen = false;
 
   @override
   void initState() {
     super.initState();
     _bloc = context.read<ActiveChatPageCubit>();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _animation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  void _toggleDrawer() {
-    setState(() {
-      _isDrawerOpen = !_isDrawerOpen;
-      if (_isDrawerOpen) {
-        _animationController.forward();
-      } else {
-        _animationController.reverse();
-      }
-    });
-  }
-
-  void _closeDrawer() {
-    if (_isDrawerOpen) {
-      setState(() {
-        _isDrawerOpen = false;
-        _animationController.reverse();
-      });
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      body: Stack(
-        children: [
-          // Main content
-          GestureDetector(
-            onTap: () => FocusScope.of(context).unfocus(),
-            child: SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ChatHeaderRow(
+      drawer: AppDrawer(
+        onNewChat: () {
+          Navigator.pop(context);
+          // Handle new chat
+        },
+        onHistory: () {
+          Navigator.pop(context);
+          // Handle history navigation
+        },
+        onSettings: () {
+          Navigator.pop(context);
+          // Handle settings navigation
+        },
+        onClose: () {
+          Navigator.pop(context);
+        },
+      ),
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Builder(
+                builder: (context) {
+                  return ChatHeaderRow(
                     title: 'Referencing the number of deputees',
-                    onMenuPressed: _toggleDrawer,
-                  ),
-                  Expanded(
-                    child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                      builder: (context, state) {
-                        switch (state.status) {
-                          case ChatStatus.initial:
-                            return NewChatPlaceholder(
-                              userName: 'akella',
-                              onExamplePromptPress: _onExamplePromptPressed,
-                            );
-                          default:
-                            return ChatWithMessages(messages: state.messages);
-                        }
-                      },
-                    ),
-                  ),
-                  BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                    builder: (context, state) {
-                      if (state.status == ChatStatus.initial) {
-                        return const Center(
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: 8),
-                            child: Text(
-                              'AI can make mistakes. Always double-check the results.',            
-                              style: TextStyle(fontSize: 10, color: Colors.grey),
-                            ),
-                          ),
-                        );
-                      } else {
-                        return const SizedBox.shrink();
-                      }
-                    },
-                  ),
-                  ChatInputBox(
-                    onInputSent: (prompt, model) =>
-                        _bloc.sendNewPrompt(prompt, model),
-                  ),
-                ],
+                    onMenuPressed: () => Scaffold.of(context).openDrawer(),
+                  );
+                }
               ),
-            ),
+              Expanded(
+                child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                  builder: (context, state) {
+                    switch (state.status) {
+                      case ChatStatus.initial:
+                        return NewChatPlaceholder(
+                          userName: 'akella',
+                          onExamplePromptPress: _onExamplePromptPressed,
+                        );
+                      default:
+                        return ChatWithMessages(messages: state.messages);
+                    }
+                  },
+                ),
+              ),
+              BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                builder: (context, state) {
+                  if (state.status == ChatStatus.initial) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'AI can make mistakes. Always double-check the results.',            
+                          style: TextStyle(fontSize: 10, color: Colors.grey),
+                        ),
+                      ),
+                    );
+                  } else {
+                    return const SizedBox.shrink();
+                  }
+                },
+              ),
+              ChatInputBox(
+                onInputSent: (prompt, model) =>
+                    _bloc.sendNewPrompt(prompt, model),
+              ),
+            ],
           ),
-          // Animated drawer overlay
-          AnimatedBuilder(
-            animation: _animation,
-            builder: (context, child) {
-              if (_animation.value == 0) {
-                return const SizedBox.shrink();
-              }
-              return AppDrawer(
-                onNewChat: () {
-                  _closeDrawer();
-                  // Handle new chat
-                },
-                onHistory: () {
-                  _closeDrawer();
-                  // Handle history navigation
-                },
-                onSettings: () {
-                  _closeDrawer();
-                  // Handle settings navigation
-                },
-                onClose: _closeDrawer,
-              );
-            },
-          ),
-        ],
+        ),
       ),
     );
   }

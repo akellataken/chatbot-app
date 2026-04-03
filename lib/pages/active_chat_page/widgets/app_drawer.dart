@@ -17,90 +17,62 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Stack(
-        children: [
-          // Full screen backdrop with blur effect
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: onClose,
-              behavior: HitTestBehavior.opaque,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  color: Colors.black.withAlpha((0.5 * 255).round()),
-                ),
+    return Drawer(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      width: MediaQuery.of(context).size.width * 0.75,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.horizontal(
+          right: Radius.circular(20),
+        ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.grey[900]?.withAlpha((0.8 * 255).round()),
+              border: Border.all(
+                color: Colors.white.withAlpha((0.1 * 255).round()),
+                width: 1,
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 24),
+                  _buildHeader(context),
+                  const SizedBox(height: 32),
+                  _buildMenuItem(
+                    icon: Icons.add_circle_outline,
+                    label: 'New Chat',
+                    onTap: () {
+                      onClose();
+                      onNewChat();
+                    },
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.history,
+                    label: 'History',
+                    onTap: () {
+                      onClose();
+                      onHistory();
+                    },
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.settings_outlined,
+                    label: 'Settings',
+                    onTap: () {
+                      onClose();
+                      onSettings();
+                    },
+                  ),
+                  const Spacer(),
+                  _buildFooter(context),
+                ],
               ),
             ),
           ),
-          // Drawer content panel
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width * 0.75,
-              child: Material(
-                color: Colors.transparent,
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.horizontal(
-                    right: Radius.circular(20),
-                  ),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.grey[900]?.withAlpha((0.8 * 255).round()),
-                        borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(20),
-                        ),
-                        border: Border.all(
-                          color: Colors.white.withAlpha((0.1 * 255).round()),
-                          width: 1,
-                        ),
-                      ),
-                      child: SafeArea(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 24),
-                            _buildHeader(context),
-                            const SizedBox(height: 32),
-                            _buildMenuItem(
-                              icon: Icons.add_circle_outline,
-                              label: 'New Chat',
-                              onTap: () {
-                                onClose();
-                                onNewChat();
-                              },
-                            ),
-                            _buildMenuItem(
-                              icon: Icons.history,
-                              label: 'History',
-                              onTap: () {
-                                onClose();
-                                onHistory();
-                              },
-                            ),
-                            _buildMenuItem(
-                              icon: Icons.settings_outlined,
-                              label: 'Settings',
-                              onTap: () {
-                                onClose();
-                                onSettings();
-                              },
-                            ),
-                            const Spacer(),
-                            _buildFooter(context),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
