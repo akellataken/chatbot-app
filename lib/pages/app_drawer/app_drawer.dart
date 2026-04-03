@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:chatbot_app/constants/themes.dart';
 import 'package:chatbot_app/extensions/datetime_extenstion.dart';
-import 'package:chatbot_app/models/plans_enum.dart';
+import 'package:chatbot_app/models/enums/plans.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/pages/app_drawer/widgets/drawer_footer.dart';
 import 'package:chatbot_app/pages/app_drawer/widgets/drawer_new_chat_button.dart';

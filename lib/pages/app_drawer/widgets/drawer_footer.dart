@@ -1,5 +1,5 @@
 import 'package:chatbot_app/constants/themes.dart';
-import 'package:chatbot_app/models/plans_enum.dart';
+import 'package:chatbot_app/models/enums/plans.dart';
 import 'package:flutter/material.dart';
 
 class DrawerFooter extends StatefulWidget {

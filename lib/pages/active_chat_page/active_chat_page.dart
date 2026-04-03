@@ -1,4 +1,4 @@
-import 'package:chatbot_app/models/ai_models_enum.dart';
+import 'package:chatbot_app/models/enums/ai_models.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/pages/active_chat_page/bloc/active_chat_page_cubit.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_with_messages/chat_with_messages.dart';

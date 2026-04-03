@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:chatbot_app/constants/themes.dart';
-import 'package:chatbot_app/models/ai_models_enum.dart';
+import 'package:chatbot_app/models/enums/ai_models.dart';
 
 class ChatInputBox extends StatefulWidget {
   const ChatInputBox({super.key, required this.onInputSent});
