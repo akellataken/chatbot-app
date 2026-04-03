@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:chatbot_app/models/ai_models_enum.dart';
 import 'package:chatbot_app/models/chat_message.dart';
+import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/service/ai_chat_service/ai_chat_service.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';

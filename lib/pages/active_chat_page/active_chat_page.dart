@@ -1,10 +1,11 @@
 import 'package:chatbot_app/models/ai_models_enum.dart';
+import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/pages/active_chat_page/bloc/active_chat_page_cubit.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_with_messages/chat_with_messages.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_header_row.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_input_box.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/new_chat_placeholder.dart';
-import 'package:chatbot_app/pages/active_chat_page/widgets/app_drawer.dart';
+import 'package:chatbot_app/pages/app_drawer/app_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -31,17 +32,37 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       drawer: AppDrawer(
+        chats: [
+          UserChat(
+            id: '1',
+            title: 'Chat with exceptionally long name that might not fit in drawer',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+            lastUsedModel: 'gpt-5.4',
+          ),
+          UserChat(
+            id: '2',
+            title: 'Chat with short name',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+            lastUsedModel: 'gpt-5.4',
+          ),
+        ],
         onNewChat: () {
           Navigator.pop(context);
           // TODO: Handle new chat
         },
-        onHistory: () {
+        onSearch: () {
           Navigator.pop(context);
-          // TODO: Handle history navigation
+          // TODO: Handle search navigation
         },
         onSettings: () {
           Navigator.pop(context);
           // TODO: Handle settings navigation
+        },
+        onChatSelected: (chat) {
+          Navigator.pop(context);
+          // TODO: Handle chat selection
         },
       ),
       body: GestureDetector(
@@ -51,10 +72,10 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Builder(
-                builder: (context) {
+              BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                builder: (context, state) {
                   return ChatHeaderRow(
-                    title: 'Referencing the number of deputees',
+                    title: state.selectedChat?.title ?? 'New Chat',
                     onMenuPressed: () => Scaffold.of(context).openDrawer(),
                   );
                 },
