@@ -31,18 +31,15 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
       drawer: AppDrawer(
         onNewChat: () {
           Navigator.pop(context);
-          // Handle new chat
+          // TODO: Handle new chat
         },
         onHistory: () {
           Navigator.pop(context);
-          // Handle history navigation
+          // TODO: Handle history navigation
         },
         onSettings: () {
           Navigator.pop(context);
-          // Handle settings navigation
-        },
-        onClose: () {
-          Navigator.pop(context);
+          // TODO: Handle settings navigation
         },
       ),
       body: GestureDetector(

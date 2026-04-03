@@ -5,14 +5,12 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback onNewChat;
   final VoidCallback onHistory;
   final VoidCallback onSettings;
-  final VoidCallback onClose;
 
   const AppDrawer({
     super.key,
     required this.onNewChat,
     required this.onHistory,
     required this.onSettings,
-    required this.onClose,
   });
 
   @override
@@ -45,26 +43,17 @@ class AppDrawer extends StatelessWidget {
                   _buildMenuItem(
                     icon: Icons.add_circle_outline,
                     label: 'New Chat',
-                    onTap: () {
-                      onClose();
-                      onNewChat();
-                    },
+                    onTap: onNewChat,
                   ),
                   _buildMenuItem(
                     icon: Icons.history,
                     label: 'History',
-                    onTap: () {
-                      onClose();
-                      onHistory();
-                    },
+                    onTap: onHistory,
                   ),
                   _buildMenuItem(
                     icon: Icons.settings_outlined,
                     label: 'Settings',
-                    onTap: () {
-                      onClose();
-                      onSettings();
-                    },
+                    onTap: onSettings,
                   ),
                   const Spacer(),
                   _buildFooter(context),
