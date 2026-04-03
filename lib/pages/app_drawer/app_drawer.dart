@@ -3,6 +3,7 @@ import 'package:chatbot_app/constants/themes.dart';
 import 'package:chatbot_app/extensions/datetime_extenstion.dart';
 import 'package:chatbot_app/models/plans_enum.dart';
 import 'package:chatbot_app/models/user_chat.dart';
+import 'package:chatbot_app/pages/app_drawer/widgets/drawer_footer.dart';
 import 'package:chatbot_app/pages/app_drawer/widgets/drawer_new_chat_button.dart';
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,7 @@ class AppDrawer extends StatelessWidget {
                   _buildHeader(context),
                   _buildMenuItems(context),
                   Expanded(child: _buildMenuHistoryItems(context)),
-                  _buildFooter(context),
+                  DrawerFooter(userName: userName, userPlan: userPlan),
                 ],
               ),
             ),
@@ -124,41 +125,6 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final chatTheme = theme.extension<ChatThemeExtension>()!;
-
-    return Container(
-      margin: const EdgeInsets.only(left: 20, right: 20, top: 20),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: chatTheme.markdownBlockquoteBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: colorScheme.primary,
-            child: Icon(Icons.person, color: colorScheme.onPrimary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(userName, style: theme.textTheme.labelMedium),
-                Text(userPlan.displayName, style: theme.textTheme.labelSmall),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-        ],
-      ),
-    );
-  }
-
   Widget _buildMenuHistoryItems(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
@@ -167,24 +133,28 @@ class AppDrawer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12.0,
+              vertical: 8.0,
+            ),
             child: Text('Recent', style: theme.textTheme.titleLarge),
           ),
           Expanded(
             child: ListView.builder(
               itemCount: chats.length,
-              itemBuilder: (context, index) => _buildChatListItem(context, chats[index]) ,
+              itemBuilder: (context, index) =>
+                  _buildChatListItem(context, chats[index]),
             ),
           ),
         ],
       ),
     );
   }
-  
+
   Widget _buildChatListItem(BuildContext context, UserChat chat) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     return InkWell(
       onTap: () => onChatSelected(chat),
       borderRadius: BorderRadius.circular(8),
