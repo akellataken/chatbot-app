@@ -74,14 +74,14 @@ class _DrawerNewChatButtonState extends State<DrawerNewChatButton>
             children: [
               Icon(
                 Icons.add_rounded,
-                color: colorScheme.onPrimaryContainer,
+                color: colorScheme.onSurface,
                 size: 24,
               ),
               const SizedBox(width: 12),
               Text(
                 'New Chat',
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: colorScheme.onPrimaryContainer,
+                  color: colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
