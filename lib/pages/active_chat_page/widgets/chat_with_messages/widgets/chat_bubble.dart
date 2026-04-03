@@ -37,6 +37,7 @@ class ChatMessageWidget extends StatelessWidget {
       child: Text(
         message.text,
         style: TextStyle(color: chatTheme.userBubbleTextColor),
+        textWidthBasis: TextWidthBasis.longestLine,
       ),
     );
   }
