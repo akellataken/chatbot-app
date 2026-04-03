@@ -1,18 +1,24 @@
 import 'dart:ui';
 import 'package:chatbot_app/constants/themes.dart';
+import 'package:chatbot_app/extensions/datetime_extenstion.dart';
+import 'package:chatbot_app/models/plans_enum.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/pages/app_drawer/widgets/drawer_new_chat_button.dart';
 import 'package:flutter/material.dart';
 
 class AppDrawer extends StatelessWidget {
+  final String userName;
+  final Plans userPlan;
   final VoidCallback onNewChat;
   final VoidCallback onSearch;
   final VoidCallback onSettings;
-  final Function(UserChat) onChatSelected;
+  final ValueChanged<UserChat> onChatSelected;
   final List<UserChat> chats;
 
   const AppDrawer({
     super.key,
+    required this.userName,
+    required this.userPlan,
     required this.onNewChat,
     required this.onSearch,
     required this.onSettings,
@@ -142,8 +148,8 @@ class AppDrawer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('akella', style: theme.textTheme.labelMedium),
-                Text('Free Plan', style: theme.textTheme.labelSmall),
+                Text(userName, style: theme.textTheme.labelMedium),
+                Text(userPlan.displayName, style: theme.textTheme.labelSmall),
               ],
             ),
           ),
@@ -167,7 +173,7 @@ class AppDrawer extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               itemCount: chats.length,
-              itemBuilder: (context, index) => _drawChatListItem(context, chats[index]) ,
+              itemBuilder: (context, index) => _buildChatListItem(context, chats[index]) ,
             ),
           ),
         ],
@@ -175,7 +181,7 @@ class AppDrawer extends StatelessWidget {
     );
   }
   
-  Widget _drawChatListItem(BuildContext context, UserChat chat) {
+  Widget _buildChatListItem(BuildContext context, UserChat chat) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     
@@ -199,7 +205,7 @@ class AppDrawer extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Text(
-              'Today',
+              chat.createdAt.formatRelativeDate,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),

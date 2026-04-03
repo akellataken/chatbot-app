@@ -1,7 +1,6 @@
-import 'package:chatbot_app/constants/themes.dart';
 import 'package:flutter/material.dart';
-
-import '../../../models/ai_models_enum.dart';
+import 'package:chatbot_app/constants/themes.dart';
+import 'package:chatbot_app/models/ai_models_enum.dart';
 
 class ChatInputBox extends StatefulWidget {
   const ChatInputBox({super.key, required this.onInputSent});
@@ -44,10 +43,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
             decoration: BoxDecoration(
               color: chatTheme.inputFieldFillColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: colorScheme.outlineVariant,
-                width: 1,
-              ),
+              border: Border.all(color: colorScheme.outlineVariant, width: 1),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<AiModel>(
@@ -57,10 +53,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                   color: colorScheme.primary,
                 ),
                 dropdownColor: chatTheme.inputFieldFillColor,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: colorScheme.onSurface, fontSize: 14),
                 borderRadius: BorderRadius.circular(16),
                 isDense: true,
                 onChanged: (AiModel? newValue) {
@@ -126,10 +119,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                   ],
                 ),
                 child: IconButton(
-                  icon: Icon(
-                    Icons.send_rounded,
-                    color: colorScheme.onPrimary,
-                  ),
+                  icon: Icon(Icons.send_rounded, color: colorScheme.onPrimary),
                   onPressed: onPressedSend,
                 ),
               ),

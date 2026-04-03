@@ -1,20 +1,23 @@
 import 'package:bloc/bloc.dart';
 import 'package:chatbot_app/models/ai_models_enum.dart';
 import 'package:chatbot_app/models/chat_message.dart';
+import 'package:chatbot_app/models/plans_enum.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/service/ai_chat_service/ai_chat_service.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'dart:developer';
 import 'package:uuid/uuid.dart';
 
 part 'active_chat_page_state.dart';
 
 class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
-  final _aiChatService = AiChatService();
+  final AiChatService _aiChatService;
 
-  ActiveChatPageCubit() : super(ActiveChatPageState());
+  ActiveChatPageCubit({AiChatService? aiChatService})
+    : _aiChatService = aiChatService ?? AiChatService(),
+      super(ActiveChatPageState());
 
-  void sendNewPrompt(String prompt, AiModel model) async {
+  Future<void> sendNewPrompt(String prompt, AiModel model) async {
     var currentState = state.copyWith(
       status: ChatStatus.loading,
       isGenerating: true,
@@ -72,12 +75,12 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         ),
       );
     } catch (e) {
-      debugPrint('AiChatService error: $e');
+      log('AiChatService error: $e', name: 'ActiveChatPageCubit');
       emit(
         currentState.copyWith(
           status: ChatStatus.failure,
           isGenerating: false,
-          errorMessage: e.toString(),
+          errorMessage: () => e.toString(),
         ),
       );
     }

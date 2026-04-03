@@ -11,7 +11,7 @@ class NewChatPlaceholder extends StatelessWidget {
   // Returns a String with the example prompt has selected.
   final void Function(String) onExamplePromptPress;
 
-  final exampleQuestions = const [
+  static const exampleQuestions = [
     "How many 'r's are there in 'strawberry'?",
     "What is the meaning of life?",
     "Is the Earth flat?",
@@ -42,8 +42,7 @@ class NewChatPlaceholder extends StatelessWidget {
                       exampleQuestions[index],
                       style: theme.textTheme.bodyMedium,
                     ),
-                    onTap: () =>
-                        _onExamplePromptPressed(exampleQuestions[index]),
+                    onTap: () => onExamplePromptPress(exampleQuestions[index]),
                   ),
                   if (index < exampleQuestions.length - 1)
                     Divider(
@@ -57,9 +56,5 @@ class NewChatPlaceholder extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  void _onExamplePromptPressed(String prompt) {
-    onExamplePromptPress(prompt);
   }
 }

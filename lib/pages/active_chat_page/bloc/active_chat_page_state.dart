@@ -3,13 +3,17 @@ part of 'active_chat_page_cubit.dart';
 enum ChatStatus { initial, loading, success, failure }
 
 class ActiveChatPageState extends Equatable {
+  final String userName;
+  final Plans userPlan;
   final ChatStatus status;
-  final UserChat? selectedChat;
+  final UserChat? Function()? selectedChat;
   final List<ChatMessage> messages;
   final bool isGenerating;
-  final String? errorMessage;
+  final String? Function()? errorMessage;
 
   const ActiveChatPageState({
+    this.userName = 'unknown',
+    this.userPlan = Plans.free,
     this.status = ChatStatus.initial,
     this.selectedChat,
     this.messages = const [],
@@ -19,20 +23,30 @@ class ActiveChatPageState extends Equatable {
 
   ActiveChatPageState copyWith({
     ChatStatus? status,
-    UserChat? selectedChat,
+    UserChat? Function()? selectedChat,
     List<ChatMessage>? messages,
     bool? isGenerating,
-    String? errorMessage,
+    String? Function()? errorMessage,
   }) {
     return ActiveChatPageState(
       status: status ?? this.status,
-      selectedChat: selectedChat ?? this.selectedChat,
+      selectedChat: selectedChat != null
+          ? () => selectedChat()
+          : this.selectedChat,
       messages: messages ?? this.messages,
       isGenerating: isGenerating ?? this.isGenerating,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: errorMessage != null
+          ? () => errorMessage()
+          : this.errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [status, selectedChat, messages, isGenerating, errorMessage];
+  List<Object?> get props => [
+    status,
+    selectedChat,
+    messages,
+    isGenerating,
+    errorMessage,
+  ];
 }

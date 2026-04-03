@@ -32,6 +32,8 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       drawer: AppDrawer(
+        userName: _bloc.state.userName,
+        userPlan: _bloc.state.userPlan,
         chats: [
           UserChat(
             id: '1',
@@ -73,20 +75,22 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                buildWhen: (previous, current) => previous.selectedChat != current.selectedChat,
                 builder: (context, state) {
                   return ChatHeaderRow(
-                    title: state.selectedChat?.title ?? 'New Chat',
+                    title: state.selectedChat?.call()?.title ?? 'New Chat',
                     onMenuPressed: () => Scaffold.of(context).openDrawer(),
                   );
                 },
               ),
               Expanded(
                 child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                  buildWhen: (previous, current) => previous.status != current.status || previous.messages != current.messages,
                   builder: (context, state) {
                     switch (state.status) {
                       case ChatStatus.initial:
                         return NewChatPlaceholder(
-                          userName: 'akella',
+                          userName: state.userName,
                           onExamplePromptPress: _onExamplePromptPressed,
                         );
                       default:
@@ -96,6 +100,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 ),
               ),
               BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                buildWhen: (previous, current) => previous.status != current.status,
                 builder: (context, state) {
                   if (state.status == ChatStatus.initial) {
                     return Center(

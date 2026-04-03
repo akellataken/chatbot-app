@@ -47,7 +47,7 @@ This evaluates to `true` because of a chain of coercions: `![]` becomes `false`,
     final words = fullResponse.split(RegExp(r'[ ]+'));
     int index = 0;
 
-    Timer.periodic(const Duration(milliseconds: 30), (timer) {
+    final timer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
       if (index < words.length) {
         final chunk = words[index] + (index < words.length - 1 ? ' ' : '');
         controller.add(chunk);
@@ -57,6 +57,11 @@ This evaluates to `true` because of a chain of coercions: `![]` becomes `false`,
         controller.close();
       }
     });
+
+    controller.onCancel = () {
+      timer.cancel();
+      controller.close(); 
+    };
 
     return controller.stream;
   }

@@ -27,18 +27,16 @@ class ChatMessageWidget extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
       decoration: BoxDecoration(
         color: chatTheme.userBubbleColor,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        child: Text(
-          message.text,
-          style: TextStyle(color: chatTheme.userBubbleTextColor),
-        ),
+      child: Text(
+        message.text,
+        style: TextStyle(color: chatTheme.userBubbleTextColor),
       ),
     );
   }
