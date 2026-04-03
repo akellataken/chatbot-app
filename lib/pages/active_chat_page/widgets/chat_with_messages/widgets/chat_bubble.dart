@@ -1,3 +1,4 @@
+import 'package:chatbot_app/constants/styles.dart';
 import 'package:chatbot_app/models/chat_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -37,49 +38,28 @@ class ChatMessageWidget extends StatelessWidget {
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               styleSheet: MarkdownStyleSheet(
-                p: const TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
-                ),
-                h1: const TextStyle(
-                  color: Colors.white,
+                p: markdownBaseStyle,
+                h1: markdownBaseStyle.copyWith(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
                 ),
-                h2: const TextStyle(
-                  color: Colors.white,
+                h2: markdownBaseStyle.copyWith(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
                 ),
-                h3: const TextStyle(
-                  color: Colors.white,
+                h3: markdownBaseStyle.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
                 ),
-                strong: const TextStyle(
-                  color: Colors.white,
+                strong: markdownBaseStyle.copyWith(
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
                 ),
-                em: const TextStyle(
-                  color: Colors.white,
+                em: markdownBaseStyle.copyWith(
                   fontStyle: FontStyle.italic,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
                 ),
-                code: const TextStyle(
+                code: markdownBaseStyle.copyWith(
                   color: Colors.amberAccent,
                   fontSize: 14,
-                  fontFamily: 'Arial',
-                  fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
                 ),
                 codeblockDecoration: BoxDecoration(
                   color: Color(0xFF1E1E1E),

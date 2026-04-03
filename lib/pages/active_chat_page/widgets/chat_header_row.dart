@@ -1,7 +1,7 @@
 import 'package:chatbot_app/extensions/string_extension.dart';
 import 'package:flutter/material.dart';
 
-class ChatHeaderRow extends StatefulWidget {
+class ChatHeaderRow extends StatelessWidget {
   const ChatHeaderRow({
     super.key,
     required this.title,
@@ -12,11 +12,6 @@ class ChatHeaderRow extends StatefulWidget {
   final VoidCallback? onMenuPressed;
 
   @override
-  State<ChatHeaderRow> createState() => _ChatHeaderRowState();
-}
-
-class _ChatHeaderRowState extends State<ChatHeaderRow> {
-  @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 56.0,
@@ -25,7 +20,7 @@ class _ChatHeaderRowState extends State<ChatHeaderRow> {
           Align(
             alignment: Alignment.center,
             child: Text(
-              widget.title.truncate(28),
+              title.truncate(28),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ),
@@ -33,7 +28,7 @@ class _ChatHeaderRowState extends State<ChatHeaderRow> {
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              onPressed: widget.onMenuPressed,
+              onPressed: onMenuPressed,
               icon: const Icon(Icons.menu),
             ),
           ),
