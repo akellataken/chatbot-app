@@ -129,6 +129,17 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     ));
   }
 
+  void loadChat(UserChat chat) {
+    _generationId++;
+    _cancelCurrentGeneration = true;
+    emit(state.copyWith(
+      status: ChatStatus.success,
+      currentChat: () => chat,
+      isGenerating: false,
+      errorMessage: () => null,
+    ));
+  }
+
   List<ChatMessage> _updateMessage(
     List<ChatMessage> messages,
     String targetId, {

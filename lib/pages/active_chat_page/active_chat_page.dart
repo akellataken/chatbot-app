@@ -50,7 +50,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 chats: dummyChats,
                 onChatSelected: (chat) {
                   Navigator.pop(context); // close search page
-                  // TODO: Handle chat selection
+                  _bloc.loadChat(chat);
                 },
               ),
             ),
@@ -62,7 +62,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
         },
         onChatSelected: (chat) {
           Navigator.pop(context);
-          // TODO: Handle chat selection
+          _bloc.loadChat(chat);
         },
       ),
       body: GestureDetector(
@@ -86,7 +86,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                             chats: dummyChats,
                             onChatSelected: (chat) {
                               Navigator.pop(context); // close search page
-                              // TODO: handle chat selection
+                              _bloc.loadChat(chat);
                             },
                           ),
                         ),
