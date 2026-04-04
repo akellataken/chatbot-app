@@ -6,6 +6,7 @@ import 'package:chatbot_app/pages/active_chat_page/widgets/chat_header_row.dart'
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_input_box.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/new_chat_placeholder.dart';
 import 'package:chatbot_app/pages/app_drawer/app_drawer.dart';
+import 'package:chatbot_app/pages/search_chats_page/search_chats_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,35 +29,47 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dummyChats = [
+      UserChat(
+        id: '1',
+        title: 'Chat with exceptionally long name that might not fit in drawer',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        lastUsedModel: 'gpt-5.4',
+      ),
+      UserChat(
+        id: '2',
+        title: 'Chat with short name',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        lastUsedModel: 'gpt-5.4',
+      ),
+    ];
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
       drawer: AppDrawer(
         userName: _bloc.state.userName,
         userPlan: _bloc.state.userPlan,
-        chats: [
-          UserChat(
-            id: '1',
-            title: 'Chat with exceptionally long name that might not fit in drawer',
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-            lastUsedModel: 'gpt-5.4',
-          ),
-          UserChat(
-            id: '2',
-            title: 'Chat with short name',
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-            lastUsedModel: 'gpt-5.4',
-          ),
-        ],
+        chats: dummyChats,
         onNewChat: () {
           Navigator.pop(context);
           _bloc.startNewChat();
         },
         onSearch: () {
           Navigator.pop(context);
-          // TODO: Handle search navigation
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => SearchChatsPage(
+                chats: dummyChats,
+                onChatSelected: (chat) {
+                  Navigator.pop(context); // close search page
+                  // TODO: Handle chat selection
+                },
+              ),
+            ),
+          );
         },
         onSettings: () {
           Navigator.pop(context);
@@ -80,6 +93,20 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                   return ChatHeaderRow(
                     title: state.selectedChat?.call()?.title ?? 'New Chat',
                     onMenuPressed: () => Scaffold.of(context).openDrawer(),
+                    onSearchPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SearchChatsPage(
+                            chats: dummyChats,
+                            onChatSelected: (chat) {
+                              Navigator.pop(context); // close search page
+                              // TODO: handle chat selection
+                            },
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),
