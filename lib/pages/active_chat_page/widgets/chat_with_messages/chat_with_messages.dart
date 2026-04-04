@@ -59,6 +59,7 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
             key!.currentContext!,
             duration: const Duration(milliseconds: 300),
             alignment: 0.5,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
           );
         }
       });

@@ -170,10 +170,6 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 ),
               Expanded(
                 child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                  buildWhen: (previous, current) =>
-                      previous.status != current.status ||
-                      previous.currentChat?.messages !=
-                          current.currentChat?.messages,
                   builder: (context, state) {
                     Widget child;
                     switch (state.status) {

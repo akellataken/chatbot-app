@@ -28,27 +28,56 @@ class ChatSearchHeader extends StatelessWidget {
         children: [
           IconButton(onPressed: onClose, icon: const Icon(Icons.arrow_back)),
           Expanded(
-            child: Center(
-              child: TextField(
-                controller: searchController,
-                onChanged: onSearchChanged,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: 'Search in chat...',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  suffixIcon: matchCount > 0
-                      ? Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Text(
-                            '${currentMatchIndex + 1}/$matchCount',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: Theme.of(context).hintColor),
-                          ),
-                        )
-                      : null,
+            child: TextField(
+              controller: searchController,
+              onChanged: onSearchChanged,
+              autofocus: true,
+              textAlignVertical: TextAlignVertical.center,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
+                hintText: 'Search in chat...',
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 10.0,
                 ),
+                isDense: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24.0),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24.0),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24.0),
+                  borderSide: BorderSide.none,
+                ),
+                suffixIconConstraints: const BoxConstraints(
+                  minHeight: 36,
+                  minWidth: 40,
+                ),
+                suffixIcon: matchCount > 0
+                    ? Padding(
+                        padding: const EdgeInsets.only(right: 16.0, left: 8.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${currentMatchIndex + 1}/$matchCount',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context).hintColor,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : null,
               ),
             ),
           ),
