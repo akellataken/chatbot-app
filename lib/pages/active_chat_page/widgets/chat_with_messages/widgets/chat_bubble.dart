@@ -46,23 +46,78 @@ class ChatMessageWidget extends StatelessWidget {
     BuildContext context,
     ChatThemeExtension chatTheme,
   ) {
-    final baseStyle = markdownBaseStyle(context);
+    final theme = Theme.of(context);
+    final baseStyleSheet = MarkdownStyleSheet.fromTheme(theme);
+    final markdownColor = theme.colorScheme.onSurface;
+    final paragraphStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.p ?? markdownBaseStyle(context)).copyWith(
+        color: markdownColor,
+      ),
+    );
+    final h1Style = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.h1 ?? paragraphStyle).copyWith(color: markdownColor),
+    );
+    final h2Style = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.h2 ?? paragraphStyle).copyWith(color: markdownColor),
+    );
+    final h3Style = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.h3 ?? paragraphStyle).copyWith(color: markdownColor),
+    );
+    final strongStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.strong ?? paragraphStyle).copyWith(color: markdownColor),
+    );
+    final emStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.em ?? paragraphStyle).copyWith(color: markdownColor),
+    );
+    final blockquoteStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.blockquote ?? paragraphStyle).copyWith(
+        color: markdownColor,
+      ),
+    );
+    final listBulletStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.listBullet ?? paragraphStyle).copyWith(
+        color: markdownColor,
+      ),
+    );
+    final tableBodyStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.tableBody ?? paragraphStyle).copyWith(
+        color: markdownColor,
+      ),
+    );
+    final tableHeadStyle = accessibilityAwareTextStyle(
+      context,
+      (baseStyleSheet.tableHead ?? strongStyle).copyWith(color: markdownColor),
+    );
 
     return Markdown(
       data: message.text,
       selectable: true,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      styleSheet: MarkdownStyleSheet(
-        p: baseStyle,
-        h1: baseStyle.copyWith(fontSize: 28, fontWeight: FontWeight.bold),
-        h2: baseStyle.copyWith(fontSize: 24, fontWeight: FontWeight.bold),
-        h3: baseStyle.copyWith(fontSize: 20, fontWeight: FontWeight.bold),
-        strong: baseStyle.copyWith(fontWeight: FontWeight.bold),
-        em: baseStyle.copyWith(fontStyle: FontStyle.italic),
-        code: baseStyle.copyWith(
+      styleSheet: baseStyleSheet.copyWith(
+        p: paragraphStyle,
+        h1: h1Style,
+        h2: h2Style,
+        h3: h3Style,
+        strong: strongStyle,
+        em: emStyle,
+        blockquote: blockquoteStyle,
+        listBullet: listBulletStyle,
+        tableBody: tableBodyStyle,
+        tableHead: tableHeadStyle,
+        code: paragraphStyle.copyWith(
           color: chatTheme.markdownCodeTextColor,
           fontSize: 14,
+          fontFamily: 'monospace',
         ),
         codeblockDecoration: BoxDecoration(
           color: chatTheme.markdownCodeBackground,
