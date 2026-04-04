@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AiChatService {
   final _secureStorage = const FlutterSecureStorage();
-  
+
   // Future implementation: Fetch securely stored key instead of hardcoding.
   // ignore: unused_element
   Future<String?> _getApiKey() async {
@@ -94,7 +94,7 @@ This evaluates to `true` because of a chain of coercions: `![]` becomes `false`,
       controller.onCancel = () {
         timer.cancel();
         if (!controller.isClosed) {
-          controller.close(); 
+          controller.close();
         }
       };
     }).catchError((e) {

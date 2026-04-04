@@ -3,7 +3,7 @@ import 'package:chatbot_app/models/enums/ai_models.dart';
 import 'package:chatbot_app/models/chat_message.dart';
 import 'package:chatbot_app/models/enums/plans.dart';
 import 'package:chatbot_app/models/user_chat.dart';
-import 'package:chatbot_app/service/ai_chat_service/ai_chat_service.dart';
+import 'package:chatbot_app/services/ai_chat_service/ai_chat_service.dart';
 import 'package:equatable/equatable.dart';
 import 'dart:developer';
 import 'package:uuid/uuid.dart';
