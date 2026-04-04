@@ -6,8 +6,7 @@ class ActiveChatPageState extends Equatable {
   final String userName;
   final Plans userPlan;
   final ChatStatus status;
-  final UserChat? Function()? selectedChat;
-  final List<ChatMessage> messages;
+  final UserChat? currentChat;
   final bool isGenerating;
   final String? Function()? errorMessage;
 
@@ -15,25 +14,22 @@ class ActiveChatPageState extends Equatable {
     this.userName = 'unknown',
     this.userPlan = Plans.free,
     this.status = ChatStatus.initial,
-    this.selectedChat,
-    this.messages = const [],
+    this.currentChat,
     this.isGenerating = false,
     this.errorMessage,
   });
 
   ActiveChatPageState copyWith({
     ChatStatus? status,
-    UserChat? Function()? selectedChat,
-    List<ChatMessage>? messages,
+    UserChat? Function()? currentChat,
     bool? isGenerating,
     String? Function()? errorMessage,
   }) {
     return ActiveChatPageState(
       status: status ?? this.status,
-      selectedChat: selectedChat != null
-          ? () => selectedChat()
-          : this.selectedChat,
-      messages: messages ?? this.messages,
+      currentChat: currentChat != null
+          ? currentChat()
+          : this.currentChat,
       isGenerating: isGenerating ?? this.isGenerating,
       errorMessage: errorMessage != null
           ? () => errorMessage()
@@ -44,8 +40,7 @@ class ActiveChatPageState extends Equatable {
   @override
   List<Object?> get props => [
     status,
-    selectedChat,
-    messages,
+    currentChat,
     isGenerating,
     errorMessage,
   ];

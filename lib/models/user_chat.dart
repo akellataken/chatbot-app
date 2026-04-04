@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:chatbot_app/models/chat_message.dart';
 
 class UserChat extends Equatable {
   final String id;
@@ -6,6 +7,7 @@ class UserChat extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
   final String lastUsedModel;
+  final List<ChatMessage> messages;
 
   const UserChat({
     required this.id,
@@ -13,10 +15,11 @@ class UserChat extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     required this.lastUsedModel,
+    this.messages = const [],
   });
 
   @override
-  List<Object?> get props => [id, title, createdAt, updatedAt, lastUsedModel];
+  List<Object?> get props => [id, title, createdAt, updatedAt, lastUsedModel, messages];
 
   UserChat copyWith({
     String? id,
@@ -24,6 +27,7 @@ class UserChat extends Equatable {
     DateTime? createdAt,
     DateTime? updatedAt,
     String? lastUsedModel,
+    List<ChatMessage>? messages,
   }) {
     return UserChat(
       id: id ?? this.id,
@@ -31,6 +35,7 @@ class UserChat extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       lastUsedModel: lastUsedModel ?? this.lastUsedModel,
+      messages: messages ?? this.messages,
     );
   }
 }

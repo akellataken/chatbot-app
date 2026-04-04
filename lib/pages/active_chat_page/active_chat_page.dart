@@ -88,10 +88,10 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                buildWhen: (previous, current) => previous.selectedChat != current.selectedChat,
+                buildWhen: (previous, current) => previous.currentChat != current.currentChat,
                 builder: (context, state) {
                   return ChatHeaderRow(
-                    title: state.selectedChat?.call()?.title ?? 'New Chat',
+                    title: state.currentChat?.title ?? 'New Chat',
                     onMenuPressed: () => Scaffold.of(context).openDrawer(),
                     onSearchPressed: () {
                       Navigator.push(
@@ -112,7 +112,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
               ),
               Expanded(
                 child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                  buildWhen: (previous, current) => previous.status != current.status || previous.messages != current.messages,
+                  buildWhen: (previous, current) => previous.status != current.status || previous.currentChat?.messages != current.currentChat?.messages,
                   builder: (context, state) {
                     Widget child;
                     switch (state.status) {
@@ -126,7 +126,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                       default:
                         child = ChatWithMessages(
                           key: const ValueKey('chat_with_messages'),
-                          messages: state.messages,
+                          messages: state.currentChat?.messages ?? const [],
                         );
                     }
                     return AnimatedSwitcher(
