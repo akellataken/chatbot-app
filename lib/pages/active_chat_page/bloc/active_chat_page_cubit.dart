@@ -68,20 +68,27 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
 
       final streamResponse = _aiChatService.getResponse(prompt, model.apiName);
 
+      int lastEmitTime = DateTime.now().millisecondsSinceEpoch;
+
       await for (final chunk in streamResponse) {
         if (currentGeneration != _generationId) return;
         if (_cancelCurrentGeneration) break;
 
         currentMessage += chunk;
-        final updatedMessages = _updateMessage(
-          currentState.currentChat!.messages,
-          aiMessageId,
-          text: currentMessage,
-        );
-        currentState = currentState.copyWith(
-          currentChat: () => currentState.currentChat!.copyWith(messages: updatedMessages),
-        );
-        emit(currentState);
+        
+        final now = DateTime.now().millisecondsSinceEpoch;
+        if (now - lastEmitTime > 100) {
+          final updatedMessages = _updateMessage(
+            currentState.currentChat!.messages,
+            aiMessageId,
+            text: currentMessage,
+          );
+          currentState = currentState.copyWith(
+            currentChat: () => currentState.currentChat!.copyWith(messages: updatedMessages),
+          );
+          emit(currentState);
+          lastEmitTime = now;
+        }
       }
 
       if (currentGeneration != _generationId) return;

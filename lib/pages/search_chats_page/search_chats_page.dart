@@ -1,12 +1,75 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:chatbot_app/extensions/datetime_extenstion.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:flutter/material.dart';
+import 'package:chatbot_app/pages/search_chats_page/widgets/chat_match_text.dart';
 
 class _SearchResult {
   final UserChat chat;
   final String matchText;
 
   _SearchResult(this.chat, this.matchText);
+}
+
+class SearchParams {
+  final List<UserChat> chats;
+  final String query;
+
+  SearchParams(this.chats, this.query);
+}
+
+List<_SearchResult> _computeSearchResults(SearchParams params) {
+  final query = params.query.toLowerCase();
+  final results = <_SearchResult>[];
+
+  if (query.isEmpty) {
+    for (final chat in params.chats) {
+      final lastMessage = chat.messages.isNotEmpty ? chat.messages.last.text : '';
+      results.add(_SearchResult(chat, lastMessage));
+    }
+    return results;
+  }
+
+  for (final chat in params.chats) {
+    if (chat.title.toLowerCase().contains(query)) {
+      final lastMessage = chat.messages.isNotEmpty ? chat.messages.last.text : '';
+      results.add(_SearchResult(chat, lastMessage));
+      continue;
+    }
+    
+    for (final message in chat.messages.reversed) {
+      final messageText = message.text;
+      final matchIndex = messageText.toLowerCase().indexOf(query);
+      if (matchIndex != -1) {
+        final flatText = messageText.replaceAll('\n', ' ');
+        final flatMatchIndex = flatText.toLowerCase().indexOf(query);
+        
+        int start = flatMatchIndex - 20;
+        int end = flatMatchIndex + query.length + 20;
+        
+        String prefix = '';
+        String suffix = '';
+        
+        if (start > 0) {
+          prefix = '...';
+        } else {
+          start = 0;
+        }
+        
+        if (end < flatText.length) {
+          suffix = '...';
+        } else {
+          end = flatText.length;
+        }
+        
+        final snippet = '$prefix${flatText.substring(start, end).trim()}$suffix';
+        results.add(_SearchResult(chat, snippet));
+        break;
+      }
+    }
+  }
+  return results;
 }
 
 class SearchChatsPage extends StatefulWidget {
@@ -26,6 +89,7 @@ class SearchChatsPage extends StatefulWidget {
 class _SearchChatsPageState extends State<SearchChatsPage> {
   final TextEditingController _searchController = TextEditingController();
   List<_SearchResult> _searchResults = [];
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -43,121 +107,24 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.removeListener(_filterChats);
     _searchController.dispose();
     super.dispose();
   }
 
   void _filterChats() {
-    final query = _searchController.text.toLowerCase();
-    
-    if (query.isEmpty) {
-      setState(() {
-        _initSearchResults();
-      });
-      return;
-    }
-
-    setState(() {
-      final results = <_SearchResult>[];
-      for (final chat in widget.chats) {
-        if (chat.title.toLowerCase().contains(query)) {
-          final lastMessage = chat.messages.isNotEmpty ? chat.messages.last.text : '';
-          results.add(_SearchResult(chat, lastMessage));
-          continue;
-        }
-        
-        for (final message in chat.messages.reversed) {
-          final messageText = message.text;
-          final matchIndex = messageText.toLowerCase().indexOf(query);
-          if (matchIndex != -1) {
-            final flatText = messageText.replaceAll('\n', ' ');
-            final flatMatchIndex = flatText.toLowerCase().indexOf(query);
-            
-            int start = flatMatchIndex - 20;
-            int end = flatMatchIndex + query.length + 20;
-            
-            String prefix = '';
-            String suffix = '';
-            
-            if (start > 0) {
-              prefix = '...';
-            } else {
-              start = 0;
-            }
-            
-            if (end < flatText.length) {
-              suffix = '...';
-            } else {
-              end = flatText.length;
-            }
-            
-            final snippet = '$prefix${flatText.substring(start, end).trim()}$suffix';
-            results.add(_SearchResult(chat, snippet));
-            break;
-          }
-        }
+    setState(() {}); // Update the clear icon visibility immediately
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () async {
+      final query = _searchController.text;
+      final results = await compute(_computeSearchResults, SearchParams(widget.chats, query));
+      if (mounted) {
+        setState(() {
+          _searchResults = results;
+        });
       }
-      _searchResults = results;
     });
-  }
-
-  Widget _buildMatchText(String text, String query, ThemeData theme, ColorScheme colorScheme) {
-    if (query.isEmpty) {
-      return Text(
-        text,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      );
-    }
-
-    final lowerText = text.toLowerCase();
-    final lowerQuery = query.toLowerCase();
-    int matchIndex = lowerText.indexOf(lowerQuery);
-
-    if (matchIndex == -1) {
-      return Text(
-        text,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      );
-    }
-
-    final spans = <TextSpan>[];
-    int currentIndex = 0;
-
-    while (matchIndex != -1) {
-      if (matchIndex > currentIndex) {
-        spans.add(TextSpan(text: text.substring(currentIndex, matchIndex)));
-      }
-      spans.add(TextSpan(
-        text: text.substring(matchIndex, matchIndex + query.length),
-        style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
-      ));
-      currentIndex = matchIndex + query.length;
-      matchIndex = lowerText.indexOf(lowerQuery, currentIndex);
-    }
-
-    if (currentIndex < text.length) {
-      spans.add(TextSpan(text: text.substring(currentIndex)));
-    }
-
-    return RichText(
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      text: TextSpan(
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-        ),
-        children: spans,
-      ),
-    );
   }
 
   @override
@@ -192,14 +159,14 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
                       )
                     : null,
                 filled: true,
-                fillColor: colorScheme.surfaceContainerHighest.withOpacity(0.5),
+                fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide(color: colorScheme.outlineVariant, width: 1),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: colorScheme.outlineVariant.withOpacity(0.5), width: 1),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5), width: 1),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -260,7 +227,10 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
                               ),
                               const SizedBox(height: 4),
                               if (result.matchText.isNotEmpty)
-                                _buildMatchText(result.matchText, query, theme, colorScheme),
+                                ChatMatchText(
+                                  text: result.matchText,
+                                  query: query,
+                                ),
                             ],
                           ),
                         );

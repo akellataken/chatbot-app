@@ -1,11 +1,40 @@
 import 'dart:async';
+import 'dart:developer';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AiChatService {
+  final _secureStorage = const FlutterSecureStorage();
+  
+  // Future implementation: Fetch securely stored key instead of hardcoding.
+  // ignore: unused_element
+  Future<String?> _getApiKey() async {
+    try {
+      return await _secureStorage.read(key: 'openai_api_key');
+    } catch (e) {
+      log('Error reading secure storage: $e', name: 'AiChatService');
+      return null;
+    }
+  }
+
   Stream<String> getResponse(String prompt, String model) {
     final controller = StreamController<String>();
 
-    const fullResponse =
-        """Great question! This is one of the most common sources of bugs for JS beginners.
+    // Simulating a network request initialization
+    Future.delayed(const Duration(milliseconds: 400), () async {
+      // Security check simulation:
+      /*
+      final apiKey = await _getApiKey();
+      if (apiKey == null || apiKey.isEmpty) {
+        if (!controller.isClosed) {
+          controller.addError(Exception("Unauthorized: Missing API Key"));
+          controller.close();
+        }
+        return;
+      }
+      */
+
+      const fullResponse =
+          """Great question! This is one of the most common sources of bugs for JS beginners.
 
 ## The Short Answer
 
@@ -44,24 +73,36 @@ A famous example of how bad it can get:
 
 This evaluates to `true` because of a chain of coercions: `![]` becomes `false`, which becomes `0`, and `[]` coerces to `""`, then to `0`.""";
 
-    final words = fullResponse.split(RegExp(r'[ ]+'));
-    int index = 0;
+      final words = fullResponse.split(RegExp(r'[ ]+'));
+      int index = 0;
 
-    final timer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
-      if (index < words.length) {
-        final chunk = words[index] + (index < words.length - 1 ? ' ' : '');
-        controller.add(chunk);
-        index++;
-      } else {
+      final timer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
+        if (index < words.length) {
+          final chunk = words[index] + (index < words.length - 1 ? ' ' : '');
+          if (!controller.isClosed) {
+            controller.add(chunk);
+          }
+          index++;
+        } else {
+          timer.cancel();
+          if (!controller.isClosed) {
+            controller.close();
+          }
+        }
+      });
+
+      controller.onCancel = () {
         timer.cancel();
+        if (!controller.isClosed) {
+          controller.close(); 
+        }
+      };
+    }).catchError((e) {
+      if (!controller.isClosed) {
+        controller.addError(e);
         controller.close();
       }
     });
-
-    controller.onCancel = () {
-      timer.cancel();
-      controller.close(); 
-    };
 
     return controller.stream;
   }
