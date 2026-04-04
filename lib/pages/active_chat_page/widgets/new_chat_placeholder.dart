@@ -22,11 +22,17 @@ class NewChatPlaceholder extends StatelessWidget {
     final theme = Theme.of(context);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          Image.asset(
+            'assets/icons/chat.png',
+            width: 64,
+            height: 64,
+          ),
+          const SizedBox(height: 24),
           Text(
             'Welcome back, $userName!',
             style: theme.textTheme.headlineSmall,
