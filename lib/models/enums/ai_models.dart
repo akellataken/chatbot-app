@@ -31,11 +31,7 @@ enum AiModel {
     apiName: 'google/gemini-3.5-ultra',
     icon: Icons.auto_awesome,
   ),
-  gpt54(
-    displayName: 'GPT-5.4',
-    apiName: 'openai/gpt-5.4',
-    icon: Icons.bolt,
-  ),
+  gpt54(displayName: 'GPT-5.4', apiName: 'openai/gpt-5.4', icon: Icons.bolt),
   gpt5alpha(
     displayName: 'GPT-5 Alpha',
     apiName: 'openai/gpt-5-alpha',
@@ -46,11 +42,7 @@ enum AiModel {
     apiName: 'openai/gpt-4.5-ultra',
     icon: Icons.bolt,
   ),
-  gpt4o(
-    displayName: 'GPT-4o',
-    apiName: 'openai/gpt-4o',
-    icon: Icons.bolt,
-  ),
+  gpt4o(displayName: 'GPT-4o', apiName: 'openai/gpt-4o', icon: Icons.bolt),
   gpt4turbo(
     displayName: 'GPT-4 Turbo',
     apiName: 'openai/gpt-4-turbo',
@@ -156,16 +148,8 @@ enum AiModel {
     apiName: 'deepseek/deepseek-coder-v2',
     icon: Icons.code,
   ),
-  grok2(
-    displayName: 'Grok-2',
-    apiName: 'xai/grok-2',
-    icon: Icons.public,
-  ),
-  grok15(
-    displayName: 'Grok-1.5',
-    apiName: 'xai/grok-1.5',
-    icon: Icons.public,
-  ),
+  grok2(displayName: 'Grok-2', apiName: 'xai/grok-2', icon: Icons.public),
+  grok15(displayName: 'Grok-1.5', apiName: 'xai/grok-1.5', icon: Icons.public),
   perplexitySonarPro(
     displayName: 'Perplexity Sonar Pro',
     apiName: 'perplexity/sonar-pro',

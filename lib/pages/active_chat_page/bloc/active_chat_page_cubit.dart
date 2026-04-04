@@ -25,21 +25,27 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     final currentGeneration = _generationId;
     _cancelCurrentGeneration = false;
 
-    UserChat chat = state.currentChat ?? UserChat(
-      id: const Uuid().v4(),
-      title: prompt, 
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      lastUsedModel: model.apiName,
-    );
-    
+    UserChat chat =
+        state.currentChat ??
+        UserChat(
+          id: const Uuid().v4(),
+          title: prompt,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+          lastUsedModel: model.apiName,
+        );
+
     var currentState = state.copyWith(
       status: ChatStatus.loading,
       isGenerating: true,
       currentChat: () => chat.copyWith(
         messages: List.from(chat.messages)
           ..add(
-            ChatMessage(id: const Uuid().v4(), text: prompt, isUserMessage: true),
+            ChatMessage(
+              id: const Uuid().v4(),
+              text: prompt,
+              isUserMessage: true,
+            ),
           ),
       ),
     );
@@ -75,7 +81,7 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         if (_cancelCurrentGeneration) break;
 
         currentMessage += chunk;
-        
+
         final now = DateTime.now().millisecondsSinceEpoch;
         if (now - lastEmitTime > 100) {
           final updatedMessages = _updateMessage(
@@ -84,7 +90,8 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
             text: currentMessage,
           );
           currentState = currentState.copyWith(
-            currentChat: () => currentState.currentChat!.copyWith(messages: updatedMessages),
+            currentChat: () =>
+                currentState.currentChat!.copyWith(messages: updatedMessages),
           );
           emit(currentState);
           lastEmitTime = now;
@@ -104,7 +111,8 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         currentState.copyWith(
           status: ChatStatus.success,
           isGenerating: false,
-          currentChat: () => currentState.currentChat!.copyWith(messages: finalMessages),
+          currentChat: () =>
+              currentState.currentChat!.copyWith(messages: finalMessages),
         ),
       );
     } catch (e) {
@@ -128,23 +136,27 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
   void startNewChat() {
     _generationId++;
     _cancelCurrentGeneration = true;
-    emit(state.copyWith(
-      status: ChatStatus.initial,
-      currentChat: () => null,
-      isGenerating: false,
-      errorMessage: () => null,
-    ));
+    emit(
+      state.copyWith(
+        status: ChatStatus.initial,
+        currentChat: () => null,
+        isGenerating: false,
+        errorMessage: () => null,
+      ),
+    );
   }
 
   void loadChat(UserChat chat) {
     _generationId++;
     _cancelCurrentGeneration = true;
-    emit(state.copyWith(
-      status: ChatStatus.success,
-      currentChat: () => chat,
-      isGenerating: false,
-      errorMessage: () => null,
-    ));
+    emit(
+      state.copyWith(
+        status: ChatStatus.success,
+        currentChat: () => chat,
+        isGenerating: false,
+        errorMessage: () => null,
+      ),
+    );
   }
 
   List<ChatMessage> _updateMessage(

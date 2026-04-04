@@ -3,6 +3,7 @@ import 'package:chatbot_app/models/enums/ai_models.dart';
 import 'package:chatbot_app/pages/active_chat_page/bloc/active_chat_page_cubit.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_with_messages/chat_with_messages.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_header_row.dart';
+import 'package:chatbot_app/pages/active_chat_page/widgets/chat_search_header.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/chat_input_box.dart';
 import 'package:chatbot_app/pages/active_chat_page/widgets/new_chat_placeholder.dart';
 import 'package:chatbot_app/pages/app_drawer/app_drawer.dart';
@@ -21,10 +22,79 @@ class ActiveChatPage extends StatefulWidget {
 class _ActiveChatPageState extends State<ActiveChatPage> {
   late final ActiveChatPageCubit _bloc;
 
+  bool _isSearching = false;
+  final TextEditingController _searchController = TextEditingController();
+  List<String> _matchedMessageIds = [];
+  int _currentMatchIndex = 0;
+  String? _scrollToMessageId;
+
   @override
   void initState() {
     super.initState();
     _bloc = context.read<ActiveChatPageCubit>();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (query.isEmpty) {
+      setState(() {
+        _matchedMessageIds = [];
+        _currentMatchIndex = 0;
+        _scrollToMessageId = null;
+      });
+      return;
+    }
+
+    final messages = _bloc.state.currentChat?.messages ?? [];
+    final lowerQuery = query.toLowerCase();
+
+    final matches = messages
+        .where((m) => m.text.toLowerCase().contains(lowerQuery))
+        .map((m) => m.id)
+        .toList();
+
+    setState(() {
+      _matchedMessageIds = matches;
+      _currentMatchIndex = 0;
+      if (matches.isNotEmpty) {
+        _scrollToMessageId = matches[_currentMatchIndex];
+      } else {
+        _scrollToMessageId = null;
+      }
+    });
+  }
+
+  void _onNextMatch() {
+    if (_matchedMessageIds.isEmpty) return;
+    setState(() {
+      _currentMatchIndex = (_currentMatchIndex + 1) % _matchedMessageIds.length;
+      _scrollToMessageId = _matchedMessageIds[_currentMatchIndex];
+    });
+  }
+
+  void _onPreviousMatch() {
+    if (_matchedMessageIds.isEmpty) return;
+    setState(() {
+      _currentMatchIndex =
+          (_currentMatchIndex - 1 + _matchedMessageIds.length) %
+          _matchedMessageIds.length;
+      _scrollToMessageId = _matchedMessageIds[_currentMatchIndex];
+    });
+  }
+
+  void _closeSearch() {
+    setState(() {
+      _isSearching = false;
+      _searchController.clear();
+      _matchedMessageIds = [];
+      _currentMatchIndex = 0;
+      _scrollToMessageId = null;
+    });
   }
 
   @override
@@ -72,32 +142,38 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                buildWhen: (previous, current) => previous.currentChat != current.currentChat,
-                builder: (context, state) {
-                  return ChatHeaderRow(
-                    title: state.currentChat?.title ?? 'New Chat',
-                    onMenuPressed: () => Scaffold.of(context).openDrawer(),
-                    onSearchPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => SearchChatsPage(
-                            chats: dummyChats,
-                            onChatSelected: (chat) {
-                              Navigator.pop(context); // close search page
-                              _bloc.loadChat(chat);
-                            },
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+              if (_isSearching)
+                ChatSearchHeader(
+                  searchController: _searchController,
+                  onClose: _closeSearch,
+                  onNext: _onNextMatch,
+                  onPrevious: _onPreviousMatch,
+                  matchCount: _matchedMessageIds.length,
+                  currentMatchIndex: _currentMatchIndex,
+                  onSearchChanged: _onSearchChanged,
+                )
+              else
+                BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
+                  buildWhen: (previous, current) =>
+                      previous.currentChat != current.currentChat,
+                  builder: (context, state) {
+                    return ChatHeaderRow(
+                      title: state.currentChat?.title ?? 'New Chat',
+                      onMenuPressed: () => Scaffold.of(context).openDrawer(),
+                      onSearchPressed: () {
+                        setState(() {
+                          _isSearching = true;
+                        });
+                      },
+                    );
+                  },
+                ),
               Expanded(
                 child: BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                  buildWhen: (previous, current) => previous.status != current.status || previous.currentChat?.messages != current.currentChat?.messages,
+                  buildWhen: (previous, current) =>
+                      previous.status != current.status ||
+                      previous.currentChat?.messages !=
+                          current.currentChat?.messages,
                   builder: (context, state) {
                     Widget child;
                     switch (state.status) {
@@ -112,6 +188,7 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                         child = ChatWithMessages(
                           key: const ValueKey('chat_with_messages'),
                           messages: state.currentChat?.messages ?? const [],
+                          scrollToMessageId: _scrollToMessageId,
                         );
                     }
                     return AnimatedSwitcher(
@@ -122,7 +199,8 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 ),
               ),
               BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                buildWhen: (previous, current) => previous.status != current.status,
+                buildWhen: (previous, current) =>
+                    previous.status != current.status,
                 builder: (context, state) {
                   if (state.status == ChatStatus.initial) {
                     return Center(
@@ -140,11 +218,13 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 },
               ),
               BlocBuilder<ActiveChatPageCubit, ActiveChatPageState>(
-                buildWhen: (previous, current) => previous.isGenerating != current.isGenerating,
+                buildWhen: (previous, current) =>
+                    previous.isGenerating != current.isGenerating,
                 builder: (context, state) {
                   return ChatInputBox(
                     isGenerating: state.isGenerating,
-                    onInputSent: (prompt, model) => _bloc.sendNewPrompt(prompt, model),
+                    onInputSent: (prompt, model) =>
+                        _bloc.sendNewPrompt(prompt, model),
                     onStopGeneration: () => _bloc.stopGeneration(),
                   );
                 },

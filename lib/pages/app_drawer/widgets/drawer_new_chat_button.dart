@@ -72,11 +72,7 @@ class _DrawerNewChatButtonState extends State<DrawerNewChatButton>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.add_rounded,
-                color: colorScheme.onSurface,
-                size: 24,
-              ),
+              Icon(Icons.add_rounded, color: colorScheme.onSurface, size: 24),
               const SizedBox(width: 12),
               Text(
                 'New Chat',

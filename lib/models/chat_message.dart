@@ -7,7 +7,7 @@ class ChatMessage extends Equatable {
   final bool isComplete;
   final bool isUserMessage;
   final List<Attachment> attachments;
-  
+
   const ChatMessage({
     required this.id,
     required this.text,

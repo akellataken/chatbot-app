@@ -25,7 +25,9 @@ List<_SearchResult> _computeSearchResults(SearchParams params) {
 
   if (query.isEmpty) {
     for (final chat in params.chats) {
-      final lastMessage = chat.messages.isNotEmpty ? chat.messages.last.text : '';
+      final lastMessage = chat.messages.isNotEmpty
+          ? chat.messages.last.text
+          : '';
       results.add(_SearchResult(chat, lastMessage));
     }
     return results;
@@ -33,37 +35,40 @@ List<_SearchResult> _computeSearchResults(SearchParams params) {
 
   for (final chat in params.chats) {
     if (chat.title.toLowerCase().contains(query)) {
-      final lastMessage = chat.messages.isNotEmpty ? chat.messages.last.text : '';
+      final lastMessage = chat.messages.isNotEmpty
+          ? chat.messages.last.text
+          : '';
       results.add(_SearchResult(chat, lastMessage));
       continue;
     }
-    
+
     for (final message in chat.messages.reversed) {
       final messageText = message.text;
       final matchIndex = messageText.toLowerCase().indexOf(query);
       if (matchIndex != -1) {
         final flatText = messageText.replaceAll('\n', ' ');
         final flatMatchIndex = flatText.toLowerCase().indexOf(query);
-        
+
         int start = flatMatchIndex - 20;
         int end = flatMatchIndex + query.length + 20;
-        
+
         String prefix = '';
         String suffix = '';
-        
+
         if (start > 0) {
           prefix = '...';
         } else {
           start = 0;
         }
-        
+
         if (end < flatText.length) {
           suffix = '...';
         } else {
           end = flatText.length;
         }
-        
-        final snippet = '$prefix${flatText.substring(start, end).trim()}$suffix';
+
+        final snippet =
+            '$prefix${flatText.substring(start, end).trim()}$suffix';
         results.add(_SearchResult(chat, snippet));
         break;
       }
@@ -100,7 +105,9 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
 
   void _initSearchResults() {
     _searchResults = widget.chats.map((chat) {
-      final lastMessage = chat.messages.isNotEmpty ? chat.messages.last.text : '';
+      final lastMessage = chat.messages.isNotEmpty
+          ? chat.messages.last.text
+          : '';
       return _SearchResult(chat, lastMessage);
     }).toList();
   }
@@ -118,7 +125,10 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () async {
       final query = _searchController.text;
-      final results = await compute(_computeSearchResults, SearchParams(widget.chats, query));
+      final results = await compute(
+        _computeSearchResults,
+        SearchParams(widget.chats, query),
+      );
       if (mounted) {
         setState(() {
           _searchResults = results;
@@ -134,10 +144,7 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
     final query = _searchController.text;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Search'),
-        titleSpacing: 0,
-      ),
+      appBar: AppBar(title: const Text('Search'), titleSpacing: 0),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(
@@ -149,30 +156,47 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
               decoration: InputDecoration(
                 hintText: 'Search...',
                 hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-                prefixIcon: Icon(Icons.search, color: colorScheme.onSurfaceVariant),
-                suffixIcon: query.isNotEmpty 
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                suffixIcon: query.isNotEmpty
                     ? IconButton(
-                        icon: Icon(Icons.close, color: colorScheme.onSurfaceVariant),
+                        icon: Icon(
+                          Icons.close,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                         },
                       )
                     : null,
                 filled: true,
-                fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                fillColor: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: colorScheme.outlineVariant, width: 1),
+                  borderSide: BorderSide(
+                    color: colorScheme.outlineVariant,
+                    width: 1,
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5), width: 1),
+                  borderSide: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    width: 1,
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide(color: colorScheme.outline, width: 1),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -191,7 +215,8 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 24),
                       itemCount: _searchResults.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 20),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 20),
                       itemBuilder: (context, index) {
                         final result = _searchResults[index];
                         final chat = result.chat;
@@ -208,10 +233,11 @@ class _SearchChatsPageState extends State<SearchChatsPage> {
                                   Expanded(
                                     child: Text(
                                       chat.title,
-                                      style: theme.textTheme.titleMedium?.copyWith(
-                                        color: colorScheme.onSurface,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(
+                                            color: colorScheme.onSurface,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),

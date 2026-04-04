@@ -27,11 +27,7 @@ class NewChatPlaceholder extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            'assets/icons/chat.png',
-            width: 64,
-            height: 64,
-          ),
+          Image.asset('assets/icons/chat.png', width: 64, height: 64),
           const SizedBox(height: 24),
           Text(
             'Welcome back, $userName!',
@@ -51,10 +47,7 @@ class NewChatPlaceholder extends StatelessWidget {
                     onTap: () => onExamplePromptPress(exampleQuestions[index]),
                   ),
                   if (index < exampleQuestions.length - 1)
-                    Divider(
-                      color: theme.dividerTheme.color,
-                      height: 1,
-                    ),
+                    Divider(color: theme.dividerTheme.color, height: 1),
                 ],
               );
             }),

@@ -19,7 +19,14 @@ class UserChat extends Equatable {
   });
 
   @override
-  List<Object?> get props => [id, title, createdAt, updatedAt, lastUsedModel, messages];
+  List<Object?> get props => [
+    id,
+    title,
+    createdAt,
+    updatedAt,
+    lastUsedModel,
+    messages,
+  ];
 
   UserChat copyWith({
     String? id,

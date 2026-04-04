@@ -3,7 +3,11 @@ import 'dart:io';
 import 'package:equatable/equatable.dart';
 
 class Attachment extends Equatable {
-  const Attachment({required this.filename, required this.type, required this.file});
+  const Attachment({
+    required this.filename,
+    required this.type,
+    required this.file,
+  });
 
   final String filename;
   final FileType type;

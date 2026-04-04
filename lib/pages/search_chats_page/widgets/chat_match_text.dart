@@ -4,11 +4,7 @@ class ChatMatchText extends StatelessWidget {
   final String text;
   final String query;
 
-  const ChatMatchText({
-    super.key,
-    required this.text,
-    required this.query,
-  });
+  const ChatMatchText({super.key, required this.text, required this.query});
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +44,15 @@ class ChatMatchText extends StatelessWidget {
       if (matchIndex > currentIndex) {
         spans.add(TextSpan(text: text.substring(currentIndex, matchIndex)));
       }
-      spans.add(TextSpan(
-        text: text.substring(matchIndex, matchIndex + query.length),
-        style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
-      ));
+      spans.add(
+        TextSpan(
+          text: text.substring(matchIndex, matchIndex + query.length),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
+        ),
+      );
       currentIndex = matchIndex + query.length;
       matchIndex = lowerText.indexOf(lowerQuery, currentIndex);
     }

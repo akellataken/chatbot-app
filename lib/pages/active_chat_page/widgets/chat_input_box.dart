@@ -128,9 +128,13 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                 child: IconButton(
                   icon: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (Widget child, Animation<double> animation) {
-                      return ScaleTransition(scale: animation, child: child);
-                    },
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) {
+                          return ScaleTransition(
+                            scale: animation,
+                            child: child,
+                          );
+                        },
                     child: widget.isGenerating
                         ? Icon(
                             Icons.stop_rounded,
@@ -143,7 +147,9 @@ class _ChatInputBoxState extends State<ChatInputBox> {
                             color: colorScheme.onPrimary,
                           ),
                   ),
-                  onPressed: widget.isGenerating ? widget.onStopGeneration : onPressedSend,
+                  onPressed: widget.isGenerating
+                      ? widget.onStopGeneration
+                      : onPressedSend,
                 ),
               ),
             ],

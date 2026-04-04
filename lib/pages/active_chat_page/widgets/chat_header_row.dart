@@ -2,7 +2,12 @@ import 'package:chatbot_app/extensions/string_extension.dart';
 import 'package:flutter/material.dart';
 
 class ChatHeaderRow extends StatelessWidget {
-  const ChatHeaderRow({super.key, required this.title, this.onMenuPressed, this.onSearchPressed});
+  const ChatHeaderRow({
+    super.key,
+    required this.title,
+    this.onMenuPressed,
+    this.onSearchPressed,
+  });
 
   final String title;
   final VoidCallback? onMenuPressed;
@@ -24,7 +29,10 @@ class ChatHeaderRow extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(onPressed: onSearchPressed, icon: const Icon(Icons.search)),
+          IconButton(
+            onPressed: onSearchPressed,
+            icon: const Icon(Icons.search),
+          ),
         ],
       ),
     );

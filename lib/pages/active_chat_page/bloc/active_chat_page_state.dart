@@ -27,9 +27,7 @@ class ActiveChatPageState extends Equatable {
   }) {
     return ActiveChatPageState(
       status: status ?? this.status,
-      currentChat: currentChat != null
-          ? currentChat()
-          : this.currentChat,
+      currentChat: currentChat != null ? currentChat() : this.currentChat,
       isGenerating: isGenerating ?? this.isGenerating,
       errorMessage: errorMessage != null
           ? () => errorMessage()
@@ -38,10 +36,5 @@ class ActiveChatPageState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    status,
-    currentChat,
-    isGenerating,
-    errorMessage,
-  ];
+  List<Object?> get props => [status, currentChat, isGenerating, errorMessage];
 }

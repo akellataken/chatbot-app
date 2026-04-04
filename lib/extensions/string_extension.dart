@@ -6,10 +6,10 @@ extension StringTruncate on String {
     if (length <= maxLength) {
       return this;
     }
-    
+
     int end = maxLength - suffix.length;
-    if (end < 0) end = 0; 
-    
+    if (end < 0) end = 0;
+
     return "${substring(0, end)}$suffix";
   }
 }

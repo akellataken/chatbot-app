@@ -4,9 +4,14 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 class ChatWithMessages extends StatefulWidget {
-  const ChatWithMessages({super.key, required this.messages});
+  const ChatWithMessages({
+    super.key,
+    required this.messages,
+    this.scrollToMessageId,
+  });
 
   final List<ChatMessage> messages;
+  final String? scrollToMessageId;
 
   @override
   State<ChatWithMessages> createState() => _ChatWithMessagesState();
@@ -15,6 +20,7 @@ class ChatWithMessages extends StatefulWidget {
 class _ChatWithMessagesState extends State<ChatWithMessages> {
   final _scrollController = ScrollController();
   final _showScrollButton = ValueNotifier<bool>(false);
+  final Map<String, GlobalKey> _itemKeys = {};
   bool _isGenerating = false;
   Timer? _generationDebounce;
 
@@ -30,7 +36,8 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
 
     final newMsg = widget.messages.lastOrNull;
     final oldMsg = oldWidget.messages.lastOrNull;
-    final isStreaming = newMsg?.id == oldMsg?.id && newMsg?.text != oldMsg?.text;
+    final isStreaming =
+        newMsg?.id == oldMsg?.id && newMsg?.text != oldMsg?.text;
 
     if (isStreaming) {
       _isGenerating = true;
@@ -42,6 +49,20 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
 
     _isGenerating = false;
     _isAtBottom() ? _scrollToBottom() : _showScrollButton.value = true;
+
+    if (widget.scrollToMessageId != oldWidget.scrollToMessageId &&
+        widget.scrollToMessageId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final key = _itemKeys[widget.scrollToMessageId];
+        if (key?.currentContext != null) {
+          Scrollable.ensureVisible(
+            key!.currentContext!,
+            duration: const Duration(milliseconds: 300),
+            alignment: 0.5,
+          );
+        }
+      });
+    }
   }
 
   @override
@@ -64,8 +85,12 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
           itemCount: widget.messages.length,
           itemBuilder: (_, i) {
             final msg = widget.messages[i];
-            final bubble =
-                ChatMessageWidget(key: ValueKey(msg.id), message: msg);
+            var key = _itemKeys[msg.id];
+            if (key == null) {
+              key = GlobalKey();
+              _itemKeys[msg.id] = key;
+            }
+            final bubble = ChatMessageWidget(key: key, message: msg);
             return i == widget.messages.length - 1
                 ? bubble
                 : RepaintBoundary(child: bubble);

@@ -68,39 +68,60 @@ class ChatThemeExtension extends ThemeExtension<ChatThemeExtension> {
   }
 
   @override
-  ChatThemeExtension lerp(
-    covariant ChatThemeExtension? other,
-    double t,
-  ) {
+  ChatThemeExtension lerp(covariant ChatThemeExtension? other, double t) {
     if (other == null) return this;
     return ChatThemeExtension(
       userBubbleColor: Color.lerp(userBubbleColor, other.userBubbleColor, t)!,
-      userBubbleTextColor:
-          Color.lerp(userBubbleTextColor, other.userBubbleTextColor, t)!,
-      markdownCodeBackground:
-          Color.lerp(markdownCodeBackground, other.markdownCodeBackground, t)!,
-      markdownCodeBorderColor:
-          Color.lerp(markdownCodeBorderColor, other.markdownCodeBorderColor, t)!,
-      markdownCodeTextColor:
-          Color.lerp(markdownCodeTextColor, other.markdownCodeTextColor, t)!,
+      userBubbleTextColor: Color.lerp(
+        userBubbleTextColor,
+        other.userBubbleTextColor,
+        t,
+      )!,
+      markdownCodeBackground: Color.lerp(
+        markdownCodeBackground,
+        other.markdownCodeBackground,
+        t,
+      )!,
+      markdownCodeBorderColor: Color.lerp(
+        markdownCodeBorderColor,
+        other.markdownCodeBorderColor,
+        t,
+      )!,
+      markdownCodeTextColor: Color.lerp(
+        markdownCodeTextColor,
+        other.markdownCodeTextColor,
+        t,
+      )!,
       markdownBlockquoteBackground: Color.lerp(
         markdownBlockquoteBackground,
         other.markdownBlockquoteBackground,
         t,
       )!,
-      markdownBlockquoteAccent:
-          Color.lerp(markdownBlockquoteAccent, other.markdownBlockquoteAccent, t)!,
+      markdownBlockquoteAccent: Color.lerp(
+        markdownBlockquoteAccent,
+        other.markdownBlockquoteAccent,
+        t,
+      )!,
       scrollToBottomButtonColor: Color.lerp(
         scrollToBottomButtonColor,
         other.scrollToBottomButtonColor,
         t,
       )!,
-      inputAreaBackground:
-          Color.lerp(inputAreaBackground, other.inputAreaBackground, t)!,
-      inputFieldFillColor:
-          Color.lerp(inputFieldFillColor, other.inputFieldFillColor, t)!,
-      drawerSurfaceColor:
-          Color.lerp(drawerSurfaceColor, other.drawerSurfaceColor, t)!,
+      inputAreaBackground: Color.lerp(
+        inputAreaBackground,
+        other.inputAreaBackground,
+        t,
+      )!,
+      inputFieldFillColor: Color.lerp(
+        inputFieldFillColor,
+        other.inputFieldFillColor,
+        t,
+      )!,
+      drawerSurfaceColor: Color.lerp(
+        drawerSurfaceColor,
+        other.drawerSurfaceColor,
+        t,
+      )!,
     );
   }
 }
