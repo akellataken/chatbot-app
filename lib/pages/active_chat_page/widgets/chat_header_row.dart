@@ -7,11 +7,13 @@ class ChatHeaderRow extends StatelessWidget {
     required this.title,
     this.onMenuPressed,
     this.onSearchPressed,
+    this.showSearchButton = true,
   });
 
   final String title;
   final VoidCallback? onMenuPressed;
   final VoidCallback? onSearchPressed;
+  final bool showSearchButton;
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +31,13 @@ class ChatHeaderRow extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            onPressed: onSearchPressed,
-            icon: const Icon(Icons.search),
-          ),
+          if (showSearchButton)
+            IconButton(
+              onPressed: onSearchPressed,
+              icon: const Icon(Icons.search),
+            )
+          else
+            const SizedBox(width: 48),
         ],
       ),
     );

@@ -157,14 +157,18 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                   buildWhen: (previous, current) =>
                       previous.currentChat != current.currentChat,
                   builder: (context, state) {
+                    final showSearchButton = state.status != ChatStatus.initial;
                     return ChatHeaderRow(
                       title: state.currentChat?.title ?? 'New Chat',
                       onMenuPressed: () => Scaffold.of(context).openDrawer(),
-                      onSearchPressed: () {
-                        setState(() {
-                          _isSearching = true;
-                        });
-                      },
+                      showSearchButton: showSearchButton,
+                      onSearchPressed: showSearchButton
+                          ? () {
+                              setState(() {
+                                _isSearching = true;
+                              });
+                            }
+                          : null,
                     );
                   },
                 ),
