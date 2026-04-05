@@ -20,12 +20,14 @@ class ActiveChatPageState extends Equatable {
   });
 
   ActiveChatPageState copyWith({
+    String? Function()? userName,
     ChatStatus? status,
     UserChat? Function()? currentChat,
     bool? isGenerating,
     String? Function()? errorMessage,
   }) {
     return ActiveChatPageState(
+      userName: userName != null ? userName()! : this.userName,
       status: status ?? this.status,
       currentChat: currentChat != null ? currentChat() : this.currentChat,
       isGenerating: isGenerating ?? this.isGenerating,
@@ -36,5 +38,5 @@ class ActiveChatPageState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, currentChat, isGenerating, errorMessage];
+  List<Object?> get props => [userName, status, currentChat, isGenerating, errorMessage];
 }

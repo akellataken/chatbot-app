@@ -40,9 +40,14 @@ class App extends StatelessWidget {
   }
 }
 
-class _AuthGate extends StatelessWidget {
+class _AuthGate extends StatefulWidget {
   const _AuthGate();
 
+  @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
@@ -58,7 +63,9 @@ class _AuthGate extends StatelessWidget {
         }
 
         return BlocProvider(
-          create: (_) => ActiveChatPageCubit(),
+          create: (_) => ActiveChatPageCubit(
+            initialUserName: user.displayName,
+          ),
           child: const ActiveChatPage(),
         );
       },

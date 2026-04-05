@@ -4,6 +4,7 @@ import 'package:chatbot_app/models/chat_message.dart';
 import 'package:chatbot_app/models/enums/plans.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/services/ai_chat_service/ai_chat_service.dart';
+import 'package:chatbot_app/services/local_db_service/local_database_service.dart';
 import 'package:equatable/equatable.dart';
 import 'dart:developer';
 import 'package:uuid/uuid.dart';
@@ -12,13 +13,35 @@ part 'active_chat_page_state.dart';
 
 class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
   final AiChatService _aiChatService;
+  final LocalDatabaseService _localDbService;
 
-  ActiveChatPageCubit({AiChatService? aiChatService})
-    : _aiChatService = aiChatService ?? AiChatService(),
-      super(const ActiveChatPageState());
+  ActiveChatPageCubit({
+    AiChatService? aiChatService,
+    LocalDatabaseService? localDbService,
+    String? initialUserName,
+  })  : _aiChatService = aiChatService ?? AiChatService(),
+        _localDbService = localDbService ?? LocalDatabaseService(),
+        super(ActiveChatPageState(userName: initialUserName ?? 'unknown')) {
+    _loadUserData();
+  }
 
   bool _cancelCurrentGeneration = false;
   int _generationId = 0;
+
+  Future<void> _loadUserData() async {
+    final userData = await _localDbService.getUser();
+    if (userData != null && !isClosed) {
+      emit(state.copyWith(
+        userName: () => userData.displayName ?? state.userName,
+      ));
+    }
+  }
+
+  Future<void> loadUserFromFirebase(String? displayName) async {
+    if (displayName != null && !isClosed) {
+      emit(state.copyWith(userName: () => displayName));
+    }
+  }
 
   Future<void> sendNewPrompt(String prompt, AiModel model) async {
     _generationId++;
@@ -50,6 +73,9 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
       ),
     );
     emit(currentState);
+
+    // Save chat to local database after user sends a message
+    await _localDbService.saveChat(currentState.currentChat!);
 
     try {
       final aiMessageId = const Uuid().v4();
@@ -107,12 +133,19 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         isComplete: true,
       );
 
+      final finalChat = currentState.currentChat!.copyWith(
+        messages: finalMessages,
+        updatedAt: DateTime.now(),
+      );
+
+      // Save chat to local database after AI response finishes
+      await _localDbService.saveChat(finalChat);
+
       emit(
         currentState.copyWith(
           status: ChatStatus.success,
           isGenerating: false,
-          currentChat: () =>
-              currentState.currentChat!.copyWith(messages: finalMessages),
+          currentChat: () => finalChat,
         ),
       );
     } catch (e) {

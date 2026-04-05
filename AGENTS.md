@@ -1,97 +1,95 @@
-# AGENTS.md
+# Agent Guidelines - Chatbot App
 
-## Project Summary
+## Primary Goal
+**Minimize tool calls and file reads to preserve tokens.** Before reading any file, infer what you need from context. Only read when absolutely necessary for implementation.
 
-This is a small Flutter chat UI prototype, not a fully integrated production chatbot.
-The app currently runs as a single `MaterialApp` with one main screen and one primary state manager.
+## Project Overview
 
-## Tech Stack
+**Flutter chatbot app** with Firebase backend. Uses BLoC pattern for state management. Features AI chat conversations with multiple model support.
 
-- Flutter + Dart (`sdk: ^3.11.3`)
-- State management: `bloc` / `flutter_bloc`
-- Value equality: `equatable`
-- Local secure storage capability exists via `flutter_secure_storage`
-- Markdown rendering: `flutter_markdown_plus`
-- IDs: `uuid`
+### Key Technologies
+- **State Management**: flutter_bloc (Cubit pattern)
+- **Backend**: Firebase Auth, Cloud Firestore
+- **Local Storage**: sqflite (messages cache), flutter_secure_storage (tokens)
+- **Auth**: Firebase Auth + Google Sign-In
+- **UI**: Material Design (dark theme), flutter_markdown_plus
 
-## Architecture
+### Project Structure (lib/)
+```
+lib/
+├── main.dart                 # App entry, AuthGate, SplashScreen
+├── app_routes.dart           # Route constants
+├── firebase_options.dart     # Firebase configuration
+├── constants/
+│   ├── themes.dart           # Dark theme definition
+│   ├── styles.dart           # Shared styles
+│   └── dummy_chats.dart      # Sample data
+├── models/
+│   ├── chat_message.dart     # Message model
+│   ├── user_chat.dart        # Chat thread model
+│   ├── user_data.dart        # User profile
+│   ├── attachment.dart       # File attachments
+│   └── enums/
+│       ├── plans.dart        # Subscription plans
+│       └── ai_models.dart    # AI model options
+├── pages/
+│   ├── auth_page/            # Firebase/Google sign-in
+│   └── active_chat_page/     # Main chat UI with BLoC
+│       └── bloc/              # ActiveChatPageCubit
+├── services/                 # Business logic services
+└── extensions/               # Dart extensions
+```
 
-The app is intentionally simple and mostly centered around the active chat screen.
+## Development Rules
 
-- Entry point: `lib/main.dart`
-  - Creates `MaterialApp`
-  - Uses `darkTheme`
-  - Injects a single `ActiveChatPageCubit`
-- Main feature: `lib/pages/active_chat_page/`
-  - `active_chat_page.dart` is the main screen
-  - `bloc/active_chat_page_cubit.dart` owns chat generation, cancellation, loading chats, and starting new chats
-  - `widgets/` contains the page-specific UI pieces
-- Service layer: `lib/services/ai_chat_service/ai_chat_service.dart`
-  - Currently mocked
-  - Streams a hardcoded response word-by-word
-  - Has commented secure-storage API-key logic, but no real network integration yet
-- Data layer: `lib/models/`
-  - `UserChat` is the conversation aggregate
-  - `ChatMessage` is the message entity
-  - `Attachment` exists but is not a major active feature right now
-- App data/constants: `lib/constants/`
-  - `dummy_chats.dart` provides sample history shown in drawer/search flows
-  - `themes.dart` defines custom theme extensions and both dark/light themes
-  - `main.dart` currently uses only `darkTheme`
+### Before Implementing
+1. Check if similar code exists in the codebase using `fs_search`
+2. Use grep-style search for function/variable names instead of reading files
+3. Read only the specific section needed, not entire files
 
-## Runtime Flow
+### Code Style
+- Use `const` constructors where possible
+- Prefer `Cubit` over `Bloc` for simpler state (no events needed)
+- Use `Equatable` for model equality
+- Dark theme is the default
 
-The current user flow is:
+### File Access Priority
+1. **Read nothing** if the request is simple (e.g., renaming, style changes)
+2. **Read one file** for localized changes
+3. **Read multiple files only if** implementing cross-cutting concerns
 
-1. App starts on `ActiveChatPage`
-2. User sends a prompt from `ChatInputBox`
-3. `ActiveChatPageCubit.sendNewPrompt()` appends the user message
-4. Cubit creates a placeholder AI message
-5. `AiChatService.getResponse()` streams text chunks
-6. Cubit updates the in-progress AI message until complete
+### When Reading Is Required
+- Complex bug fixes requiring flow understanding
+- Adding new features that touch multiple layers
+- Modifying BLoC/Cubit state logic
 
-Important: this is local/mock behavior. There is no real backend, repository layer, persistence of chats, or authenticated AI provider call yet.
+### Testing
+- Run `flutter test` after changes
+- Check iOS build: `flutter build ios --simulator --no-codesign`
+- Check Android build: `flutter build apk --debug`
 
-## Important Files
+## Common Patterns
 
-Read these first before exploring deeper:
+### Adding a New Page
+1. Create page in `lib/pages/`
+2. Add route in `app_routes.dart`
+3. Register in `main.dart` routes map
 
-- `lib/main.dart`
-- `lib/pages/active_chat_page/active_chat_page.dart`
-- `lib/pages/active_chat_page/bloc/active_chat_page_cubit.dart`
-- `lib/services/ai_chat_service/ai_chat_service.dart`
-- `lib/models/user_chat.dart`
-- `lib/models/chat_message.dart`
-- `lib/constants/dummy_chats.dart`
-- `lib/constants/themes.dart`
-- `pubspec.yaml`
+### Adding State
+1. Create Cubit in `bloc/` subdirectory
+2. Use `context.read<CubitName>()` to access
+3. Wrap widget tree with `BlocProvider`
 
-In many cases, those files are enough to understand the whole app.
+### Firebase Operations
+- Use `FirebaseAuth.instance` for auth state
+- Firestore collections: `users`, `chats`, `messages`
+- Handle offline gracefully with local sqflite cache
 
-## Project Rules
+## Quick Reference
 
-- Preserve the current architecture unless the task clearly requires expansion.
-- Prefer adding logic to the existing Cubit over introducing new state frameworks.
-- Treat `AiChatService` as the integration seam for future real AI/provider work.
-- Keep UI code inside the relevant page/widget folder under `lib/pages/`.
-- Keep shared domain objects in `lib/models/`.
-- Reuse `dummy_chats` only for demo/sample flows; do not mistake it for persistent storage.
-- Do not assume settings, search, drawer, and tutorial flows are fully wired end-to-end; some are partial UI scaffolds.
-- Be careful with model names in `AiModel`: they are UI-facing enum values, not verified live provider availability.
-- If changing theming, check `ChatThemeExtension` first before adding ad hoc colors.
-
-## Known Constraints
-
-- README is still boilerplate and not authoritative.
-- No meaningful test suite is present yet.
-- The current service is mocked and does not call OpenAI or any other provider.
-- `ActiveChatPageState.copyWith()` only updates a subset of fields; if you need `userName` or `userPlan` mutability, you must extend it intentionally.
-- The app appears optimized for a prototype/demo more than a production architecture.
-
-## Guidance For Future Agents
-
-- Start by assuming this is a single-feature prototype.
-- Avoid broad refactors unless the user explicitly asks for them.
-- If a task mentions chat generation, read the Cubit and `AiChatService` before anything else.
-- If a task mentions visuals, read `themes.dart` and the widget under the relevant page folder.
-- If a task mentions chat history/search/drawer behavior, check whether the code uses `dummy_chats` or `state.currentChat`; both patterns exist.
+| Task | Action |
+|------|--------|
+| UI change | Read single page file, edit, done |
+| State bug | Read Cubit, check model, fix |
+| New feature | Read main.dart + relevant page + model, implement |
+| Build issue | Run `flutter doctor`, check platform config |

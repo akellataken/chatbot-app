@@ -1,18 +1,24 @@
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:chatbot_app/models/user_data.dart';
 import 'package:chatbot_app/services/auth_service/auth_service.dart';
+import 'package:chatbot_app/services/local_db_service/local_database_service.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 part 'auth_page_state.dart';
 
 class AuthPageCubit extends Cubit<AuthPageState> {
-  AuthPageCubit({AuthService? authService})
-    : _authService = authService ?? AuthService(),
-      super(const AuthPageState());
-
   final AuthService _authService;
+  final LocalDatabaseService _localDbService;
+
+  AuthPageCubit({
+    AuthService? authService,
+    LocalDatabaseService? localDbService,
+  })  : _authService = authService ?? AuthService(),
+        _localDbService = localDbService ?? LocalDatabaseService(),
+        super(const AuthPageState());
 
   Future<void> signInWithGoogle() async {
     emit(state.copyWith(status: AuthStatus.loading, clearErrorMessage: true));
@@ -20,6 +26,19 @@ class AuthPageCubit extends Cubit<AuthPageState> {
     try {
       final credential = await _authService.signInWithGoogle();
       final user = credential.user;
+
+      // Save user data to local database for offline access
+      if (user != null) {
+        final userData = UserData(
+          id: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoUrl: user.photoURL,
+          lastLoginAt: DateTime.now(),
+        );
+        await _localDbService.saveUser(userData);
+      }
+
       emit(
         state.copyWith(
           status: AuthStatus.success,
@@ -52,6 +71,8 @@ class AuthPageCubit extends Cubit<AuthPageState> {
 
   Future<void> signOut() async {
     await _authService.signOut();
+    // Clear user data from local database
+    await _localDbService.deleteUser();
     emit(const AuthPageState());
   }
 }
