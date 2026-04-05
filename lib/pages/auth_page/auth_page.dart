@@ -1,5 +1,6 @@
 import 'package:chatbot_app/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:sign_in_button/sign_in_button.dart';
 
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key});
@@ -48,24 +49,21 @@ class AuthPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    _SsoButton(
-                      icon: Icons.account_circle_outlined,
-                      label: 'Continue with Google',
-                      onPressed: () {
-                        Navigator.of(context).pushReplacementNamed(
-                          AppRoutes.chat,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    _SsoButton(
-                      icon: Icons.business_outlined,
-                      label: 'Continue with Microsoft',
-                      onPressed: () {
-                        Navigator.of(context).pushReplacementNamed(
-                          AppRoutes.chat,
-                        );
-                      },
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: SignInButton(
+                        Buttons.google,
+                        onPressed: () {
+                          Navigator.of(
+                            context,
+                          ).pushReplacementNamed(AppRoutes.chat);
+                        },
+                        textStyle: TextStyle(
+                          color: colorScheme.onPrimary,
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     Text(
@@ -120,44 +118,9 @@ class _BrandMark extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           'Chatbot',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontSize: 30,
-          ),
+          style: theme.textTheme.headlineSmall?.copyWith(fontSize: 30),
         ),
       ],
-    );
-  }
-}
-
-class _SsoButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  const _SsoButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return FilledButton.tonal(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 20, color: colorScheme.onSecondaryContainer),
-          const SizedBox(width: 12),
-          Text(label),
-        ],
-      ),
     );
   }
 }
