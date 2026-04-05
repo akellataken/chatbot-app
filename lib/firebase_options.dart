@@ -6,10 +6,12 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 class DefaultFirebaseOptions {
   static const String _localConfigPath = '.firebase_options.local.json';
 
-  static Future<FirebaseOptions?> tryLoadCurrentPlatform() async {
+  static Future<FirebaseOptions> loadCurrentPlatform() async {
     final file = File(_localConfigPath);
     if (!await file.exists()) {
-      return null;
+      throw Exception(
+        'Missing $_localConfigPath. Firebase cannot be initialized.',
+      );
     }
 
     final rawJson = await file.readAsString();
@@ -23,14 +25,16 @@ class DefaultFirebaseOptions {
     final platformKey = Platform.isAndroid
         ? 'android'
         : Platform.isIOS
-        ? 'ios'
-        : Platform.isMacOS
-        ? 'macos'
-        : Platform.isWindows
-        ? 'windows'
-        : Platform.isLinux
-        ? 'linux'
-        : throw UnsupportedError('Unsupported platform for Firebase config.');
+            ? 'ios'
+            : Platform.isMacOS
+                ? 'macos'
+                : Platform.isWindows
+                    ? 'windows'
+                    : Platform.isLinux
+                        ? 'linux'
+                        : throw UnsupportedError(
+                            'Unsupported platform for Firebase config.',
+                          );
 
     final platformConfig = decoded[platformKey];
     if (platformConfig is! Map<String, dynamic>) {
