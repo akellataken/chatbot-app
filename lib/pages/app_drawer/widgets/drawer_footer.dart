@@ -89,7 +89,6 @@ class _DrawerFooterState extends State<DrawerFooter>
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
-            margin: const EdgeInsets.only(bottom: 4),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerHighest.withValues(alpha: .6),
               borderRadius: BorderRadius.circular(12),
@@ -160,18 +159,36 @@ class _DrawerFooterState extends State<DrawerFooter>
   }
 
   Widget _buildFooterTile(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Stack(
+        children: [
+          _buildFooterPromoBadge(context),
+          _buildFooterWidget(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooterWidget(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final chatTheme = theme.extension<ChatThemeExtension>()!;
 
     return GestureDetector(
       onTap: _toggleMenu,
       child: Container(
-        margin: const EdgeInsets.only(left: 20, right: 20, top: 4),
+        margin: const EdgeInsets.only(left: 20, right: 20, top: 20),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: chatTheme.markdownBlockquoteBackground,
+          color: colorScheme.outline,
           borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.primary,
+              spreadRadius: 1,
+              blurRadius: 1,
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -184,8 +201,10 @@ class _DrawerFooterState extends State<DrawerFooter>
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(widget.userName, style: theme.textTheme.labelMedium),
+                  const SizedBox(height: 2),
                   Text(
                     widget.userPlan.displayName,
                     style: theme.textTheme.labelSmall,
@@ -197,7 +216,7 @@ class _DrawerFooterState extends State<DrawerFooter>
               animation: _controller,
               builder: (context, child) {
                 return Transform.rotate(
-                  angle: _slideAnimation.value * 3.14159, // π radians = 180°
+                  angle: _slideAnimation.value * 3.14159,
                   child: child,
                 );
               },
@@ -207,6 +226,49 @@ class _DrawerFooterState extends State<DrawerFooter>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooterPromoBadge(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 19),
+      child: Container(
+        height: 32,
+        alignment: Alignment.topCenter,
+        padding: const EdgeInsets.only(top: 5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              colorScheme.primary.withValues(alpha: .95),
+              colorScheme.secondary.withValues(alpha: .92),
+              colorScheme.primaryContainer.withValues(alpha: .9),
+            ],
+          ),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(12),
+            topRight: Radius.circular(12),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.primary.withValues(alpha: .18),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Text(
+          'First time offer!',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            height: 1,
+          ),
         ),
       ),
     );
