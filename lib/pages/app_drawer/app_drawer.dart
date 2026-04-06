@@ -12,7 +12,6 @@ class AppDrawer extends StatelessWidget {
   final Plans userPlan;
   final VoidCallback onNewChat;
   final VoidCallback onSearch;
-  final VoidCallback onSettings;
   final ValueChanged<UserChat> onChatSelected;
   final List<UserChat> chats;
 
@@ -22,7 +21,6 @@ class AppDrawer extends StatelessWidget {
     required this.userPlan,
     required this.onNewChat,
     required this.onSearch,
-    required this.onSettings,
     required this.onChatSelected,
     required this.chats,
   });

@@ -128,10 +128,6 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 ),
               );
             },
-            onSettings: () {
-              Navigator.pop(context);
-              // TODO: Handle settings navigation
-            },
             onChatSelected: (chat) {
               Navigator.pop(context);
               _bloc.loadChat(chat);
