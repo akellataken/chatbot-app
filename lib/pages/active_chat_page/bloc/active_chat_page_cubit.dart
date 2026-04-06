@@ -23,6 +23,7 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         _localDbService = localDbService ?? LocalDatabaseService(),
         super(ActiveChatPageState(userName: initialUserName ?? 'unknown')) {
     _loadUserData();
+    _loadChats();
   }
 
   bool _cancelCurrentGeneration = false;
@@ -35,6 +36,33 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         userName: () => userData.displayName ?? state.userName,
       ));
     }
+  }
+
+  Future<void> _loadChats() async {
+    final chats = await _localDbService.getAllChats();
+    if (!isClosed) {
+      emit(state.copyWith(chats: chats));
+    }
+  }
+
+  void _updateChatsList() {
+    final chats = state.chats;
+    final currentChat = state.currentChat;
+    if (currentChat == null) return;
+
+    final existingIndex = chats.indexWhere((c) => c.id == currentChat.id);
+    List<UserChat> updatedChats;
+
+    if (existingIndex != -1) {
+      updatedChats = List.from(chats)..[existingIndex] = currentChat;
+    } else {
+      updatedChats = [currentChat, ...chats];
+    }
+
+    // Sort by updated_at DESC (most recent first)
+    updatedChats.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+    emit(state.copyWith(chats: updatedChats));
   }
 
   Future<void> loadUserFromFirebase(String? displayName) async {
@@ -76,6 +104,7 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
 
     // Save chat to local database after user sends a message
     await _localDbService.saveChat(currentState.currentChat!);
+    _updateChatsList();
 
     try {
       final aiMessageId = const Uuid().v4();
@@ -140,6 +169,7 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
 
       // Save chat to local database after AI response finishes
       await _localDbService.saveChat(finalChat);
+      _updateChatsList();
 
       emit(
         currentState.copyWith(

@@ -7,6 +7,7 @@ class ActiveChatPageState extends Equatable {
   final Plans userPlan;
   final ChatStatus status;
   final UserChat? currentChat;
+  final List<UserChat> chats;
   final bool isGenerating;
   final String? Function()? errorMessage;
 
@@ -15,6 +16,7 @@ class ActiveChatPageState extends Equatable {
     this.userPlan = Plans.free,
     this.status = ChatStatus.initial,
     this.currentChat,
+    this.chats = const [],
     this.isGenerating = false,
     this.errorMessage,
   });
@@ -23,6 +25,7 @@ class ActiveChatPageState extends Equatable {
     String? Function()? userName,
     ChatStatus? status,
     UserChat? Function()? currentChat,
+    List<UserChat>? chats,
     bool? isGenerating,
     String? Function()? errorMessage,
   }) {
@@ -30,6 +33,7 @@ class ActiveChatPageState extends Equatable {
       userName: userName != null ? userName()! : this.userName,
       status: status ?? this.status,
       currentChat: currentChat != null ? currentChat() : this.currentChat,
+      chats: chats ?? this.chats,
       isGenerating: isGenerating ?? this.isGenerating,
       errorMessage: errorMessage != null
           ? () => errorMessage()
@@ -38,5 +42,5 @@ class ActiveChatPageState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [userName, status, currentChat, isGenerating, errorMessage];
+  List<Object?> get props => [userName, status, currentChat, chats, isGenerating, errorMessage];
 }
