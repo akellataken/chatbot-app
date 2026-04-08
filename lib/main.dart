@@ -28,7 +28,9 @@ class App extends StatelessWidget {
       theme: darkTheme,
       routes: {
         AppRoutes.chat: (_) => BlocProvider(
-          create: (_) => ActiveChatPageCubit(),
+          create: (_) => ActiveChatPageCubit(
+            currentUserId: FirebaseAuth.instance.currentUser?.uid ?? '',
+          ),
           child: const ActiveChatPage(),
         ),
       },
@@ -64,6 +66,7 @@ class _AuthGateState extends State<_AuthGate> {
 
         return BlocProvider(
           create: (_) => ActiveChatPageCubit(
+            currentUserId: user.uid,
             initialUserName: user.displayName,
           ),
           child: const ActiveChatPage(),

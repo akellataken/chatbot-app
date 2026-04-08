@@ -33,6 +33,8 @@ class _ChatWithMessagesState extends State<ChatWithMessages> {
   @override
   void didUpdateWidget(ChatWithMessages oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final currentIds = widget.messages.map((message) => message.id).toSet();
+    _itemKeys.removeWhere((id, _) => !currentIds.contains(id));
 
     final newMsg = widget.messages.lastOrNull;
     final oldMsg = oldWidget.messages.lastOrNull;

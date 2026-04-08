@@ -223,8 +223,12 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                 builder: (context, state) {
                   return ChatInputBox(
                     isGenerating: state.isGenerating,
-                    onInputSent: (prompt, model) =>
-                        _bloc.sendNewPrompt(prompt, model),
+                    onInputSent: (prompt, model, attachments) => _bloc
+                        .sendNewPrompt(
+                          prompt,
+                          model,
+                          attachments: attachments,
+                        ),
                     onStopGeneration: () => _bloc.stopGeneration(),
                   );
                 },

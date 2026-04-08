@@ -6,21 +6,27 @@ class Attachment extends Equatable {
   const Attachment({
     required this.filename,
     required this.type,
-    required this.file,
+    required this.filePath,
   });
 
   final String filename;
   final FileType type;
-  final File file;
+  final String filePath;
+
+  File get file => File(filePath);
 
   @override
-  List<Object?> get props => [filename, type, file];
+  List<Object?> get props => [filename, type, filePath];
 
-  Attachment copyWith({String? filename, FileType? type, File? file}) {
+  Attachment copyWith({
+    String? filename,
+    FileType? type,
+    String? filePath,
+  }) {
     return Attachment(
       filename: filename ?? this.filename,
       type: type ?? this.type,
-      file: file ?? this.file,
+      filePath: filePath ?? this.filePath,
     );
   }
 }

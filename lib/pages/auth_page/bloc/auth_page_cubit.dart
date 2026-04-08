@@ -70,8 +70,11 @@ class AuthPageCubit extends Cubit<AuthPageState> {
   }
 
   Future<void> signOut() async {
+    final userId = _authService.currentUser?.uid;
     await _authService.signOut();
-    // Clear user data from local database
+    if (userId != null) {
+      await _localDbService.deleteAllChats(userId);
+    }
     await _localDbService.deleteUser();
     emit(const AuthPageState());
   }

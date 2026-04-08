@@ -1,5 +1,6 @@
 import 'package:chatbot_app/constants/styles.dart';
 import 'package:chatbot_app/constants/themes.dart';
+import 'package:chatbot_app/models/attachment.dart';
 import 'package:chatbot_app/models/chat_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -34,10 +35,26 @@ class ChatMessageWidget extends StatelessWidget {
         color: chatTheme.userBubbleColor,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Text(
-        message.text,
-        style: TextStyle(color: chatTheme.userBubbleTextColor),
-        textWidthBasis: TextWidthBasis.longestLine,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (message.attachments.isNotEmpty)
+            _AttachmentList(
+              attachments: message.attachments,
+              foregroundColor: chatTheme.userBubbleTextColor,
+              backgroundColor: chatTheme.userBubbleTextColor.withValues(
+                alpha: 0.12,
+              ),
+            ),
+          if (message.attachments.isNotEmpty && message.text.isNotEmpty)
+            const SizedBox(height: 10),
+          if (message.text.isNotEmpty)
+            Text(
+              message.text,
+              style: TextStyle(color: chatTheme.userBubbleTextColor),
+              textWidthBasis: TextWidthBasis.longestLine,
+            ),
+        ],
       ),
     );
   }
@@ -98,44 +115,133 @@ class ChatMessageWidget extends StatelessWidget {
       (baseStyleSheet.tableHead ?? strongStyle).copyWith(color: markdownColor),
     );
 
-    return Markdown(
-      data: message.text,
-      selectable: true,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      styleSheet: baseStyleSheet.copyWith(
-        p: paragraphStyle,
-        h1: h1Style,
-        h2: h2Style,
-        h3: h3Style,
-        strong: strongStyle,
-        em: emStyle,
-        blockquote: blockquoteStyle,
-        listBullet: listBulletStyle,
-        tableBody: tableBodyStyle,
-        tableHead: tableHeadStyle,
-        code: paragraphStyle.copyWith(
-          color: chatTheme.markdownCodeTextColor,
-          fontSize: 14,
-          fontFamily: 'monospace',
-        ),
-        codeblockDecoration: BoxDecoration(
-          color: chatTheme.markdownCodeBackground,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: chatTheme.markdownCodeBorderColor),
-        ),
-        codeblockPadding: const EdgeInsets.all(12),
-        blockquoteDecoration: BoxDecoration(
-          color: chatTheme.markdownBlockquoteBackground,
-          border: Border(
-            left: BorderSide(
-              color: chatTheme.markdownBlockquoteAccent,
-              width: 4,
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width * 0.86,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (message.attachments.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _AttachmentList(
+                attachments: message.attachments,
+                foregroundColor: markdownColor,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest
+                    .withValues(
+                  alpha: 0.6,
+                ),
+              ),
             ),
-          ),
-        ),
-        blockquotePadding: const EdgeInsets.only(left: 16, top: 8, bottom: 8),
+          if (message.text.isNotEmpty)
+            Markdown(
+              data: message.text,
+              selectable: true,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              styleSheet: baseStyleSheet.copyWith(
+                p: paragraphStyle,
+                h1: h1Style,
+                h2: h2Style,
+                h3: h3Style,
+                strong: strongStyle,
+                em: emStyle,
+                blockquote: blockquoteStyle,
+                listBullet: listBulletStyle,
+                tableBody: tableBodyStyle,
+                tableHead: tableHeadStyle,
+                code: paragraphStyle.copyWith(
+                  color: chatTheme.markdownCodeTextColor,
+                  fontSize: 14,
+                  fontFamily: 'monospace',
+                ),
+                codeblockDecoration: BoxDecoration(
+                  color: chatTheme.markdownCodeBackground,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: chatTheme.markdownCodeBorderColor),
+                ),
+                codeblockPadding: const EdgeInsets.all(12),
+                blockquoteDecoration: BoxDecoration(
+                  color: chatTheme.markdownBlockquoteBackground,
+                  border: Border(
+                    left: BorderSide(
+                      color: chatTheme.markdownBlockquoteAccent,
+                      width: 4,
+                    ),
+                  ),
+                ),
+                blockquotePadding: const EdgeInsets.only(
+                  left: 16,
+                  top: 8,
+                  bottom: 8,
+                ),
+              ),
+            ),
+        ],
       ),
     );
+  }
+}
+
+class _AttachmentList extends StatelessWidget {
+  const _AttachmentList({
+    required this.attachments,
+    required this.foregroundColor,
+    required this.backgroundColor,
+  });
+
+  final List<Attachment> attachments;
+  final Color foregroundColor;
+  final Color backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final attachment in attachments)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _iconForType(attachment.type),
+                    size: 18,
+                    color: foregroundColor,
+                  ),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 220),
+                    child: Text(
+                      attachment.filename,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: foregroundColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  IconData _iconForType(FileType type) {
+    return switch (type) {
+      FileType.image => Icons.image_outlined,
+      FileType.pdf => Icons.picture_as_pdf_outlined,
+      FileType.audio => Icons.audio_file_outlined,
+      FileType.video => Icons.video_file_outlined,
+      FileType.other => Icons.insert_drive_file_outlined,
+    };
   }
 }

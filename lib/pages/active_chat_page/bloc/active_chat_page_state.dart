@@ -9,7 +9,7 @@ class ActiveChatPageState extends Equatable {
   final UserChat? currentChat;
   final List<UserChat> chats;
   final bool isGenerating;
-  final String? Function()? errorMessage;
+  final String? errorMessage;
 
   const ActiveChatPageState({
     this.userName = 'unknown',
@@ -22,25 +22,35 @@ class ActiveChatPageState extends Equatable {
   });
 
   ActiveChatPageState copyWith({
-    String? Function()? userName,
+    String? userName,
+    Plans? userPlan,
     ChatStatus? status,
-    UserChat? Function()? currentChat,
+    UserChat? currentChat,
+    bool clearCurrentChat = false,
     List<UserChat>? chats,
     bool? isGenerating,
-    String? Function()? errorMessage,
+    String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return ActiveChatPageState(
-      userName: userName != null ? userName()! : this.userName,
+      userName: userName ?? this.userName,
+      userPlan: userPlan ?? this.userPlan,
       status: status ?? this.status,
-      currentChat: currentChat != null ? currentChat() : this.currentChat,
+      currentChat: clearCurrentChat ? null : currentChat ?? this.currentChat,
       chats: chats ?? this.chats,
       isGenerating: isGenerating ?? this.isGenerating,
-      errorMessage: errorMessage != null
-          ? () => errorMessage()
-          : this.errorMessage,
+      errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [userName, status, currentChat, chats, isGenerating, errorMessage];
+  List<Object?> get props => [
+    userName,
+    userPlan,
+    status,
+    currentChat,
+    chats,
+    isGenerating,
+    errorMessage,
+  ];
 }

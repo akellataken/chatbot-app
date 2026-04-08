@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:chatbot_app/models/attachment.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/models/chat_message.dart';
 import 'package:chatbot_app/models/user_data.dart';
 
 class LocalDatabaseService {
-  static final LocalDatabaseService _instance = LocalDatabaseService._internal();
+  static final LocalDatabaseService _instance =
+      LocalDatabaseService._internal();
   static Database? _database;
 
   factory LocalDatabaseService() => _instance;
@@ -25,7 +27,7 @@ class LocalDatabaseService {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -35,6 +37,7 @@ class LocalDatabaseService {
     await db.execute('''
       CREATE TABLE chats (
         id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
         title TEXT NOT NULL,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
@@ -42,6 +45,9 @@ class LocalDatabaseService {
         messages TEXT NOT NULL
       )
     ''');
+    await db.execute(
+      'CREATE INDEX idx_chats_user_updated ON chats(user_id, updated_at DESC)',
+    );
 
     await db.execute('''
       CREATE TABLE user_data (
@@ -66,12 +72,21 @@ class LocalDatabaseService {
         )
       ''');
     }
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE chats ADD COLUMN user_id TEXT NOT NULL DEFAULT ''",
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_chats_user_updated ON chats(user_id, updated_at DESC)',
+      );
+    }
   }
 
   // ============ User Data Methods ============
 
   Future<void> saveUser(UserData user) async {
     final db = await database;
+    await db.delete('user_data');
     final userMap = {
       'id': user.id,
       'email': user.email,
@@ -117,10 +132,11 @@ class LocalDatabaseService {
 
   // ============ Chat Methods ============
 
-  Future<void> saveChat(UserChat chat) async {
+  Future<void> saveChat(String userId, UserChat chat) async {
     final db = await database;
     final chatData = {
       'id': chat.id,
+      'user_id': userId,
       'title': chat.title,
       'created_at': chat.createdAt.millisecondsSinceEpoch,
       'updated_at': chat.updatedAt.millisecondsSinceEpoch,
@@ -135,14 +151,18 @@ class LocalDatabaseService {
     );
   }
 
-  Future<void> updateChatMessages(String chatId, List<ChatMessage> messages) async {
+  Future<void> updateChatMessages(
+    String userId,
+    String chatId,
+    List<ChatMessage> messages,
+  ) async {
     final db = await database;
     final now = DateTime.now().millisecondsSinceEpoch;
 
     final chat = await db.query(
       'chats',
-      where: 'id = ?',
-      whereArgs: [chatId],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [chatId, userId],
     );
 
     if (chat.isNotEmpty) {
@@ -155,54 +175,64 @@ class LocalDatabaseService {
       await db.update(
         'chats',
         {
-          'messages': jsonEncode(updatedChat.messages.map(_messageToJson).toList()),
+          'messages': jsonEncode(
+            updatedChat.messages.map(_messageToJson).toList(),
+          ),
           'updated_at': now,
         },
-        where: 'id = ?',
-        whereArgs: [chatId],
+        where: 'id = ? AND user_id = ?',
+        whereArgs: [chatId, userId],
       );
     }
   }
 
-  Future<List<UserChat>> getAllChats() async {
+  Future<List<UserChat>> getAllChats(String userId) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
       'chats',
+      where: 'user_id = ?',
+      whereArgs: [userId],
       orderBy: 'updated_at DESC',
     );
 
     return maps.map((map) => _chatFromDb(map)).toList();
   }
 
-  Future<UserChat?> getChatById(String id) async {
+  Future<UserChat?> getChatById(String userId, String id) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
       'chats',
-      where: 'id = ?',
-      whereArgs: [id],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, userId],
     );
 
     if (maps.isEmpty) return null;
     return _chatFromDb(maps.first);
   }
 
-  Future<void> deleteChat(String id) async {
+  Future<void> deleteChat(String userId, String id) async {
     final db = await database;
     await db.delete(
       'chats',
-      where: 'id = ?',
-      whereArgs: [id],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, userId],
     );
   }
 
-  Future<void> deleteAllChats() async {
+  Future<void> deleteAllChats(String userId) async {
     final db = await database;
-    await db.delete('chats');
+    await db.delete(
+      'chats',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
   }
 
   UserChat _chatFromDb(Map<String, dynamic> map) {
     final List<dynamic> messagesJson = jsonDecode(map['messages'] as String);
-    final messages = messagesJson.map((json) => _messageFromJson(json)).toList();
+    final messages = messagesJson
+        .map((json) => _messageFromJson(Map<String, dynamic>.from(json as Map)))
+        .toList();
 
     return UserChat(
       id: map['id'] as String,
@@ -220,18 +250,35 @@ class LocalDatabaseService {
       'text': message.text,
       'isComplete': message.isComplete,
       'isUserMessage': message.isUserMessage,
-      // Attachments are not serialized as they contain File objects
-      // that cannot be easily converted to JSON
-      'attachments': <Map<String, dynamic>>[],
+      'attachments': message.attachments
+          .map(
+            (attachment) => {
+              'filename': attachment.filename,
+              'type': attachment.type.name,
+              'filePath': attachment.filePath,
+            },
+          )
+          .toList(),
     };
   }
 
   ChatMessage _messageFromJson(Map<String, dynamic> json) {
+    final attachmentsJson = (json['attachments'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
     return ChatMessage(
       id: json['id'] as String,
       text: json['text'] as String,
       isComplete: json['isComplete'] as bool,
       isUserMessage: json['isUserMessage'] as bool,
+      attachments: attachmentsJson
+          .map(
+            (attachment) => Attachment(
+              filename: attachment['filename'] as String,
+              type: FileType.values.byName(attachment['type'] as String),
+              filePath: attachment['filePath'] as String,
+            ),
+          )
+          .toList(),
     );
   }
 }

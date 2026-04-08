@@ -1,6 +1,9 @@
+import 'package:chatbot_app/extensions/string_extension.dart';
+import 'package:chatbot_app/models/attachment.dart';
 import 'package:flutter/material.dart';
 import 'package:chatbot_app/constants/themes.dart';
 import 'package:chatbot_app/models/enums/ai_models.dart';
+import 'package:file_picker/file_picker.dart' hide FileType;
 
 class ChatInputBox extends StatefulWidget {
   const ChatInputBox({
@@ -10,7 +13,7 @@ class ChatInputBox extends StatefulWidget {
     required this.onStopGeneration,
   });
 
-  final void Function(String, AiModel) onInputSent;
+  final void Function(String, AiModel, List<Attachment>) onInputSent;
   final bool isGenerating;
   final VoidCallback onStopGeneration;
 
@@ -22,6 +25,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
   final _inputTextController = TextEditingController();
 
   AiModel _selectedModel = AiModel.gpt54;
+  List<Attachment> _attachments = const [];
 
   @override
   void dispose() {
@@ -45,6 +49,24 @@ class _ChatInputBoxState extends State<ChatInputBox> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_attachments.isNotEmpty) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final attachment in _attachments)
+                  InputChip(
+                    avatar: Icon(_iconForType(attachment.type), size: 18),
+                    label: Text(
+                      attachment.filename,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onDeleted: () => _removeAttachment(attachment),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
@@ -96,7 +118,7 @@ class _ChatInputBoxState extends State<ChatInputBox> {
           Row(
             children: [
               IconButton(
-                onPressed: () => {},
+                onPressed: widget.isGenerating ? null : _pickAttachments,
                 icon: const Icon(Icons.attach_file, size: 30),
               ),
 
@@ -161,10 +183,66 @@ class _ChatInputBoxState extends State<ChatInputBox> {
 
   void onPressedSend() {
     final text = _inputTextController.text.trim();
-    if (text.isNotEmpty) {
-      widget.onInputSent(text, _selectedModel);
+    if (text.isNotEmpty || _attachments.isNotEmpty) {
+      widget.onInputSent(text, _selectedModel, _attachments);
       _inputTextController.clear();
+      setState(() {
+        _attachments = const [];
+      });
       FocusScope.of(context).unfocus();
     }
+  }
+
+  Future<void> _pickAttachments() async {
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      withData: false,
+    );
+    if (!mounted || result == null) {
+      return;
+    }
+
+    final nextAttachments = result.files
+        .where((file) => file.path != null)
+        .map(
+          (file) => Attachment(
+            filename: file.name,
+            type: file.name.toFileType(),
+            filePath: file.path!,
+          ),
+        )
+        .toList();
+
+    if (nextAttachments.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      final existingPaths = _attachments.map((file) => file.filePath).toSet();
+      _attachments = [
+        ..._attachments,
+        ...nextAttachments.where(
+          (file) => !existingPaths.contains(file.filePath),
+        ),
+      ];
+    });
+  }
+
+  void _removeAttachment(Attachment attachment) {
+    setState(() {
+      _attachments = _attachments
+          .where((file) => file.filePath != attachment.filePath)
+          .toList();
+    });
+  }
+
+  IconData _iconForType(FileType type) {
+    return switch (type) {
+      FileType.image => Icons.image_outlined,
+      FileType.pdf => Icons.picture_as_pdf_outlined,
+      FileType.audio => Icons.audio_file_outlined,
+      FileType.video => Icons.video_file_outlined,
+      FileType.other => Icons.insert_drive_file_outlined,
+    };
   }
 }

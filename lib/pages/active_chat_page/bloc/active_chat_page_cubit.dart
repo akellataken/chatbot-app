@@ -1,9 +1,11 @@
 import 'package:bloc/bloc.dart';
+import 'package:chatbot_app/models/attachment.dart';
 import 'package:chatbot_app/models/enums/ai_models.dart';
 import 'package:chatbot_app/models/chat_message.dart';
 import 'package:chatbot_app/models/enums/plans.dart';
 import 'package:chatbot_app/models/user_chat.dart';
 import 'package:chatbot_app/services/ai_chat_service/ai_chat_service.dart';
+import 'package:chatbot_app/services/ai_chat_service/mock_ai_chat_service.dart';
 import 'package:chatbot_app/services/local_db_service/local_database_service.dart';
 import 'package:equatable/equatable.dart';
 import 'dart:developer';
@@ -14,13 +16,16 @@ part 'active_chat_page_state.dart';
 class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
   final AiChatService _aiChatService;
   final LocalDatabaseService _localDbService;
+  final String _currentUserId;
 
   ActiveChatPageCubit({
     AiChatService? aiChatService,
     LocalDatabaseService? localDbService,
+    required String currentUserId,
     String? initialUserName,
-  })  : _aiChatService = aiChatService ?? AiChatService(),
+  })  : _aiChatService = aiChatService ?? MockAiChatService(),
         _localDbService = localDbService ?? LocalDatabaseService(),
+        _currentUserId = currentUserId,
         super(ActiveChatPageState(userName: initialUserName ?? 'unknown')) {
     _loadUserData();
     _loadChats();
@@ -32,24 +37,19 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
   Future<void> _loadUserData() async {
     final userData = await _localDbService.getUser();
     if (userData != null && !isClosed) {
-      emit(state.copyWith(
-        userName: () => userData.displayName ?? state.userName,
-      ));
+      emit(state.copyWith(userName: userData.displayName ?? state.userName));
     }
   }
 
   Future<void> _loadChats() async {
-    final chats = await _localDbService.getAllChats();
+    final chats = await _localDbService.getAllChats(_currentUserId);
     if (!isClosed) {
       emit(state.copyWith(chats: chats));
     }
   }
 
-  void _updateChatsList() {
+  void _updateChatsList(UserChat currentChat) {
     final chats = state.chats;
-    final currentChat = state.currentChat;
-    if (currentChat == null) return;
-
     final existingIndex = chats.indexWhere((c) => c.id == currentChat.id);
     List<UserChat> updatedChats;
 
@@ -67,11 +67,15 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
 
   Future<void> loadUserFromFirebase(String? displayName) async {
     if (displayName != null && !isClosed) {
-      emit(state.copyWith(userName: () => displayName));
+      emit(state.copyWith(userName: displayName));
     }
   }
 
-  Future<void> sendNewPrompt(String prompt, AiModel model) async {
+  Future<void> sendNewPrompt(
+    String prompt,
+    AiModel model, {
+    List<Attachment> attachments = const [],
+  }) async {
     _generationId++;
     final currentGeneration = _generationId;
     _cancelCurrentGeneration = false;
@@ -80,7 +84,9 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         state.currentChat ??
         UserChat(
           id: const Uuid().v4(),
-          title: prompt,
+          title: prompt.trim().isNotEmpty
+              ? prompt.trim()
+              : attachments.first.filename,
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
           lastUsedModel: model.apiName,
@@ -89,22 +95,23 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     var currentState = state.copyWith(
       status: ChatStatus.loading,
       isGenerating: true,
-      currentChat: () => chat.copyWith(
+      currentChat: chat.copyWith(
         messages: List.from(chat.messages)
           ..add(
             ChatMessage(
               id: const Uuid().v4(),
               text: prompt,
               isUserMessage: true,
+              attachments: attachments,
             ),
           ),
       ),
     );
     emit(currentState);
 
-    // Save chat to local database after user sends a message
-    await _localDbService.saveChat(currentState.currentChat!);
-    _updateChatsList();
+    await _localDbService.saveChat(_currentUserId, currentState.currentChat!);
+    _updateChatsList(currentState.currentChat!);
+    currentState = state;
 
     try {
       final aiMessageId = const Uuid().v4();
@@ -113,7 +120,7 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
       currentState = currentState.copyWith(
         status: ChatStatus.loading,
         isGenerating: true,
-        currentChat: () => currentState.currentChat!.copyWith(
+        currentChat: currentState.currentChat!.copyWith(
           messages: List.from(currentState.currentChat!.messages)
             ..add(
               ChatMessage(
@@ -127,7 +134,11 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
       );
       emit(currentState);
 
-      final streamResponse = _aiChatService.getResponse(prompt, model.apiName);
+      final streamResponse = _aiChatService.getResponse(
+        prompt: prompt,
+        model: model.apiName,
+        attachments: attachments,
+      );
 
       int lastEmitTime = DateTime.now().millisecondsSinceEpoch;
 
@@ -145,8 +156,9 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
             text: currentMessage,
           );
           currentState = currentState.copyWith(
-            currentChat: () =>
-                currentState.currentChat!.copyWith(messages: updatedMessages),
+            currentChat: currentState.currentChat!.copyWith(
+              messages: updatedMessages,
+            ),
           );
           emit(currentState);
           lastEmitTime = now;
@@ -167,15 +179,16 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         updatedAt: DateTime.now(),
       );
 
-      // Save chat to local database after AI response finishes
-      await _localDbService.saveChat(finalChat);
-      _updateChatsList();
+      await _localDbService.saveChat(_currentUserId, finalChat);
+      _updateChatsList(finalChat);
+      currentState = state.copyWith(currentChat: finalChat);
 
       emit(
         currentState.copyWith(
           status: ChatStatus.success,
           isGenerating: false,
-          currentChat: () => finalChat,
+          currentChat: finalChat,
+          clearErrorMessage: true,
         ),
       );
     } catch (e) {
@@ -185,7 +198,7 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
         currentState.copyWith(
           status: ChatStatus.failure,
           isGenerating: false,
-          errorMessage: () => e.toString(),
+          errorMessage: e.toString(),
         ),
       );
     }
@@ -202,9 +215,9 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     emit(
       state.copyWith(
         status: ChatStatus.initial,
-        currentChat: () => null,
+        clearCurrentChat: true,
         isGenerating: false,
-        errorMessage: () => null,
+        clearErrorMessage: true,
       ),
     );
   }
@@ -215,9 +228,9 @@ class ActiveChatPageCubit extends Cubit<ActiveChatPageState> {
     emit(
       state.copyWith(
         status: ChatStatus.success,
-        currentChat: () => chat,
+        currentChat: chat,
         isGenerating: false,
-        errorMessage: () => null,
+        clearErrorMessage: true,
       ),
     );
   }
