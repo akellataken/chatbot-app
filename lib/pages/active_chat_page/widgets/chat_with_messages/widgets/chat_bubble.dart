@@ -130,9 +130,7 @@ class ChatMessageWidget extends StatelessWidget {
                 attachments: message.attachments,
                 foregroundColor: markdownColor,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest
-                    .withValues(
-                  alpha: 0.6,
-                ),
+                    .withValues(alpha: 0.6),
               ),
             ),
           if (message.text.isNotEmpty)
@@ -203,31 +201,37 @@ class _AttachmentList extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final attachment in attachments)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _iconForType(attachment.type),
-                    size: 18,
-                    color: foregroundColor,
-                  ),
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 220),
-                    child: Text(
-                      attachment.filename,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: foregroundColor),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 220),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Icon(
+                      _iconForType(attachment.type),
+                      size: 18,
+                      color: foregroundColor,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        attachment.filename,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: foregroundColor),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

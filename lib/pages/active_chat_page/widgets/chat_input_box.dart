@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:chatbot_app/constants/themes.dart';
 import 'package:chatbot_app/models/enums/ai_models.dart';
 import 'package:file_picker/file_picker.dart' hide FileType;
+import 'package:image_picker/image_picker.dart';
 
 class ChatInputBox extends StatefulWidget {
   const ChatInputBox({
@@ -23,6 +24,8 @@ class ChatInputBox extends StatefulWidget {
 
 class _ChatInputBoxState extends State<ChatInputBox> {
   final _inputTextController = TextEditingController();
+  final _imagePicker = ImagePicker();
+  final _attachmentButtonKey = GlobalKey();
 
   AiModel _selectedModel = AiModel.gpt54;
   List<Attachment> _attachments = const [];
@@ -118,8 +121,9 @@ class _ChatInputBoxState extends State<ChatInputBox> {
           Row(
             children: [
               IconButton(
-                onPressed: widget.isGenerating ? null : _pickAttachments,
-                icon: const Icon(Icons.attach_file, size: 30),
+                key: _attachmentButtonKey,
+                onPressed: widget.isGenerating ? null : _showAttachmentMenu,
+                icon: const Icon(Icons.add, size: 30),
               ),
 
               Expanded(
@@ -193,7 +197,106 @@ class _ChatInputBoxState extends State<ChatInputBox> {
     }
   }
 
-  Future<void> _pickAttachments() async {
+  Future<void> _showAttachmentMenu() async {
+    final button =
+        _attachmentButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (button == null || overlay == null) {
+      return;
+    }
+
+    final buttonTopLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
+    final buttonBottomRight = button.localToGlobal(
+      button.size.bottomRight(Offset.zero),
+      ancestor: overlay,
+    );
+
+    final selectedAction = await showMenu<_AttachmentAction>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        buttonTopLeft.dx,
+        buttonTopLeft.dy - 180,
+        overlay.size.width - buttonBottomRight.dx,
+        overlay.size.height - buttonTopLeft.dy,
+      ),
+      items: const [
+        PopupMenuItem<_AttachmentAction>(
+          value: _AttachmentAction.camera,
+          child: _AttachmentMenuItem(
+            icon: Icons.photo_camera_outlined,
+            label: 'Camera',
+          ),
+        ),
+        PopupMenuItem<_AttachmentAction>(
+          value: _AttachmentAction.photos,
+          child: _AttachmentMenuItem(
+            icon: Icons.photo_library_outlined,
+            label: 'Photos',
+          ),
+        ),
+        PopupMenuItem<_AttachmentAction>(
+          value: _AttachmentAction.documents,
+          child: _AttachmentMenuItem(
+            icon: Icons.insert_drive_file_outlined,
+            label: 'Documents',
+          ),
+        ),
+      ],
+    );
+
+    if (!mounted || selectedAction == null) {
+      return;
+    }
+
+    switch (selectedAction) {
+      case _AttachmentAction.camera:
+        await _pickFromCamera();
+        break;
+      case _AttachmentAction.photos:
+        await _pickPhotos();
+        break;
+      case _AttachmentAction.documents:
+        await _pickDocuments();
+        break;
+    }
+  }
+
+  Future<void> _pickFromCamera() async {
+    final photo = await _imagePicker.pickImage(source: ImageSource.camera);
+    if (!mounted || photo == null) {
+      return;
+    }
+
+    _addAttachments([
+      Attachment(
+        filename: photo.name,
+        type: photo.name.toFileType(),
+        filePath: photo.path,
+      ),
+    ]);
+  }
+
+  Future<void> _pickPhotos() async {
+    final photos = await _imagePicker.pickMultiImage();
+    if (!mounted || photos.isEmpty) {
+      return;
+    }
+
+    _addAttachments(
+      photos
+          .map(
+            (photo) => Attachment(
+              filename: photo.name,
+              type: FileType.image,
+              filePath: photo.path,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Future<void> _pickDocuments() async {
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       withData: false,
@@ -213,6 +316,14 @@ class _ChatInputBoxState extends State<ChatInputBox> {
         )
         .toList();
 
+    if (nextAttachments.isEmpty) {
+      return;
+    }
+
+    _addAttachments(nextAttachments);
+  }
+
+  void _addAttachments(List<Attachment> nextAttachments) {
     if (nextAttachments.isEmpty) {
       return;
     }
@@ -244,5 +355,21 @@ class _ChatInputBoxState extends State<ChatInputBox> {
       FileType.video => Icons.video_file_outlined,
       FileType.other => Icons.insert_drive_file_outlined,
     };
+  }
+}
+
+enum _AttachmentAction { camera, photos, documents }
+
+class _AttachmentMenuItem extends StatelessWidget {
+  const _AttachmentMenuItem({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [Icon(icon, size: 20), const SizedBox(width: 12), Text(label)],
+    );
   }
 }
