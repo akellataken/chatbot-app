@@ -1,6 +1,7 @@
 import 'package:chatbot_app/app_routes.dart';
 import 'package:chatbot_app/constants/themes.dart';
 import 'package:chatbot_app/pages/auth_page/bloc/auth_page_cubit.dart';
+import 'package:chatbot_app/pages/paywall_page/paywall_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -19,8 +20,6 @@ Future<void> main() async {
 class App extends StatelessWidget {
   const App({super.key});
 
-  static const chatRoute = '/chat';
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -33,6 +32,7 @@ class App extends StatelessWidget {
           ),
           child: const ActiveChatPage(),
         ),
+        AppRoutes.paywall: (_) => const PaywallPage(),
       },
       home: BlocProvider(
         create: (_) => AuthPageCubit(),

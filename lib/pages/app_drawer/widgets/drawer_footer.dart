@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 class DrawerFooter extends StatefulWidget {
   final String userName;
   final Plans userPlan;
+  final VoidCallback onUpgradePlanPressed;
 
   const DrawerFooter({
     super.key,
     required this.userName,
     required this.userPlan,
+    required this.onUpgradePlanPressed,
   });
 
   @override
@@ -107,7 +109,9 @@ class _DrawerFooterState extends State<DrawerFooter>
                       icon: item.icon,
                       label: item.label,
                       onTap: () {
-                        // TODO: handle menu item tap
+                        if (item.label == 'Upgrade Plan') {
+                          widget.onUpgradePlanPressed();
+                        }
                       },
                     ),
                     if (index < _menuItems.length - 1)

@@ -12,6 +12,7 @@ class AppDrawer extends StatelessWidget {
   final Plans userPlan;
   final VoidCallback onNewChat;
   final VoidCallback onSearch;
+  final VoidCallback onUpgradePlanPressed;
   final ValueChanged<UserChat> onChatSelected;
   final List<UserChat> chats;
 
@@ -21,6 +22,7 @@ class AppDrawer extends StatelessWidget {
     required this.userPlan,
     required this.onNewChat,
     required this.onSearch,
+    required this.onUpgradePlanPressed,
     required this.onChatSelected,
     required this.chats,
   });
@@ -57,7 +59,7 @@ class AppDrawer extends StatelessWidget {
                   _buildHeader(context),
                   _buildMenuItems(context),
                   Expanded(child: _buildMenuHistoryItems(context)),
-                  DrawerFooter(userName: userName, userPlan: userPlan),
+                  DrawerFooter(userName: userName, userPlan: userPlan, onUpgradePlanPressed: onUpgradePlanPressed),
                 ],
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:chatbot_app/app_routes.dart';
 import 'package:chatbot_app/models/enums/ai_models.dart';
 
 import 'package:chatbot_app/pages/active_chat_page/bloc/active_chat_page_cubit.dart';
@@ -127,6 +128,10 @@ class _ActiveChatPageState extends State<ActiveChatPage> {
                   ),
                 ),
               );
+            },
+            onUpgradePlanPressed: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, AppRoutes.paywall);
             },
             onChatSelected: (chat) {
               Navigator.pop(context);
